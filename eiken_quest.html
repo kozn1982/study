@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1535">
+<title>EIKEN QUEST - 英検4級対策RPG</title>
+<style>
+:root{
+  --bg1:#0f1535;--panel:rgba(14,18,48,.88);--line:rgba(255,216,107,.35);
+  --txt:#f3f0ff;--sub:#b9b3de;--gold:#ffd86b;--gold2:#f5a623;
+  --hp:#38e07b;--hpbad:#ff4d6d;--exp:#4dc3ff;--ok:#3ee08f;--ng:#ff5f7e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  color:var(--txt);line-height:1.6;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(2px 2px at 10% 20%,#fff8 50%,transparent 51%),
+    radial-gradient(2px 2px at 80% 12%,#fff8 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 40%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 30% 70%,#fff5 50%,transparent 51%),
+    radial-gradient(2px 2px at 90% 80%,#fff6 50%,transparent 51%),
+    radial-gradient(ellipse at top,#3b2a7a 0%,#0f1535 60%,#070a1c 100%);
+  background-attachment:fixed;
+}
+#app{max-width:980px;margin:0 auto;padding:12px 12px 32px;min-height:100vh;position:relative}
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
+h2.sec{font-size:1.35rem;color:var(--gold);letter-spacing:.08em;margin-bottom:10px;text-shadow:0 2px 0 #000}
+h3{font-size:1.05rem;color:var(--gold);margin:14px 0 8px}
+.btn{font:inherit;font-weight:800;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;color:#2a1600;
+  background:linear-gradient(180deg,#ffe58f,#f5a623);box-shadow:0 4px 0 #a8650c,0 6px 14px rgba(0,0,0,.4);
+  transition:transform .08s,box-shadow .08s,filter .2s;letter-spacing:.04em;touch-action:manipulation;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8650c,0 2px 6px rgba(0,0,0,.4)}
+.btn.blue{background:linear-gradient(180deg,#7d8bff,#4453d6);color:#fff;box-shadow:0 4px 0 #262f86,0 6px 14px rgba(0,0,0,.4)}
+.btn.blue:active{box-shadow:0 1px 0 #262f86}
+.btn.purple{background:linear-gradient(180deg,#c17dff,#7a35d6);color:#fff;box-shadow:0 4px 0 #4a1a8c,0 6px 14px rgba(0,0,0,.4)}
+.btn.gray{background:linear-gradient(180deg,#59607e,#383d57);color:#fff;box-shadow:0 4px 0 #20233a,0 6px 14px rgba(0,0,0,.4)}
+.btn.red{background:linear-gradient(180deg,#ff7a8f,#d63451);color:#fff;box-shadow:0 4px 0 #8a1c30,0 6px 14px rgba(0,0,0,.4)}
+.btn.small{padding:6px 12px;min-height:36px;font-size:.88rem}
+.btn:disabled{filter:grayscale(1) brightness(.7);opacity:.6;cursor:not-allowed;transform:none}
+.btn:focus-visible,input:focus-visible{outline:3px solid #7df9ff;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.center{text-align:center}
+.muted{color:var(--sub);font-size:.9rem}
+
+/* ===== Title ===== */
+#title{padding-top:4vh}
+.logo-wrap{text-align:center;margin:10px 0 24px;position:relative}
+.logo-swords{width:min(260px,70vw);height:auto;display:block;margin:0 auto -30px;filter:drop-shadow(0 0 16px rgba(255,216,107,.5))}
+.logo{font-size:clamp(2.6rem,11vw,5.2rem);font-weight:900;letter-spacing:.08em;line-height:1.05;
+  background:linear-gradient(180deg,#fff7cf 0%,#ffd86b 45%,#f08a00 55%,#ffcf4d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px #5a2a00;filter:drop-shadow(0 4px 0 #2a0f00) drop-shadow(0 0 18px rgba(255,170,0,.55));position:relative;font-style:italic}
+.logo-sub{margin-top:8px;color:#d7d0ff;letter-spacing:.3em;font-weight:700;font-size:clamp(.85rem,3.2vw,1.1rem)}
+.title-menu{max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.title-menu .btn{font-size:1.15rem;padding:15px}
+.title-info{margin:22px auto 0;max-width:420px;text-align:center}
+.blink{animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.float{animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-8px)}}
+
+/* ===== Character ===== */
+.char-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:720px){.char-grid{grid-template-columns:1fr}}
+.hero-stage{display:flex;align-items:center;justify-content:center;min-height:260px;
+  background:radial-gradient(circle at 50% 60%,rgba(125,249,255,.18),transparent 60%);border-radius:12px}
+.hero-stage svg{width:min(240px,60vw);height:auto}
+.stat{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;align-items:center;margin:4px 0}
+.stat .k{color:var(--sub);font-weight:700;font-size:.92rem}
+.stat .v{font-weight:800;font-size:1.1rem}
+.bar{height:14px;background:#0a0d24;border:2px solid #000;border-radius:8px;overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);border-radius:6px}
+.bar.exp>i{background:linear-gradient(90deg,#2a8cff,#7df9ff)}
+.bar.hp>i{background:linear-gradient(90deg,#1fb85f,#7dffb0)}
+.weapon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wcard{border:2px solid #3a3f6e;border-radius:12px;padding:10px;background:linear-gradient(180deg,#1b2050,#10143a);text-align:center;position:relative}
+.wcard svg{width:56px;height:56px}
+.wcard .wn{font-weight:800}
+.wcard .wa{color:var(--gold);font-weight:800;font-size:.9rem}
+.wcard.equipped{border-color:var(--gold);box-shadow:0 0 14px rgba(255,216,107,.45)}
+.wcard.locked{opacity:.45}
+.wcard .tag{position:absolute;top:6px;right:6px;font-size:.7rem;background:var(--gold);color:#2a1600;padding:1px 6px;border-radius:6px;font-weight:800}
+.rar{font-size:.72rem;font-weight:900;letter-spacing:.1em}
+.rar.N{color:#c9c9c9}.rar.R{color:#9fd3ff}.rar.SR{color:#ff9d5c}.rar.SSR{color:#fff35c}.rar.UR{color:#7df9ff;text-shadow:0 0 8px #7df9ff}
+
+/* ===== Battle ===== */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.chip{background:rgba(0,0,0,.45);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-weight:800;font-size:.9rem}
+.arena{position:relative;height:clamp(230px,42vw,330px);border-radius:14px;overflow:hidden;border:2px solid var(--line);
+  background:
+   linear-gradient(180deg,transparent 62%,rgba(0,0,0,.25) 62%),
+   radial-gradient(ellipse at 50% 120%,#3e7a3a 0%,#22502b 45%,transparent 46%),
+   linear-gradient(180deg,#5a8dff 0%,#9fc3ff 45%,#ffd7a8 62%,#4e8a45 62%,#2d5c2f 100%)}
+.arena::before{content:"";position:absolute;left:0;right:0;top:35%;height:30%;
+  background:
+   radial-gradient(ellipse at 15% 100%,#5b6fa8 0 40%,transparent 41%),
+   radial-gradient(ellipse at 45% 100%,#4a5c94 0 45%,transparent 46%),
+   radial-gradient(ellipse at 85% 100%,#56699f 0 42%,transparent 43%);opacity:.9}
+.arena.dungeon{background:linear-gradient(180deg,#1a1236 0%,#2e1f55 60%,#1c1430 60%,#0f0a1e 100%)}
+.arena.dungeon::before{background:radial-gradient(circle at 20% 30%,rgba(255,140,60,.35),transparent 20%),radial-gradient(circle at 80% 30%,rgba(255,140,60,.35),transparent 20%)}
+.fighter{position:absolute;bottom:6%;width:40%;max-width:250px;display:flex;flex-direction:column;align-items:center}
+.fighter svg{width:100%;height:auto;max-height:clamp(150px,30vw,240px)}
+#heroBox{left:4%}
+#enemyBox{right:4%}
+.namebar{width:100%;max-width:220px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:3px 8px;font-size:.78rem;font-weight:800;margin-bottom:4px}
+.namebar .bar{height:11px;margin-top:2px}
+.hpbar>i{background:linear-gradient(90deg,#ff3355,#ff9a5c);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.hpbar>b{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .2s}
+.hpbar.ghost::after{content:"";}
+.hp-text{float:right;font-variant-numeric:tabular-nums}
+.hero-anim{transition:transform .2s}
+.hero-anim.attack{animation:heroAtk .55s ease}
+@keyframes heroAtk{0%{transform:none}35%{transform:translateX(70%) scale(1.05)}55%{transform:translateX(70%) rotate(6deg)}100%{transform:none}}
+.hero-anim.special{animation:heroSp 1s ease}
+@keyframes heroSp{0%{transform:none}25%{transform:translateY(-30%) scale(1.1)}55%{transform:translate(80%,-10%) scale(1.15) rotate(10deg)}100%{transform:none}}
+.hero-anim.hurt,.enemy-anim.hit{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.enemy-anim.hit svg{animation:flashHit .45s}
+@keyframes flashHit{0%,60%{filter:brightness(3) saturate(0)}100%{filter:none}}
+.enemy-anim.attack{animation:enAtk .6s ease}
+@keyframes enAtk{40%{transform:translateX(-60%) scale(1.08)}100%{transform:none}}
+.enemy-anim.defeated{animation:defeat 1.1s forwards}
+@keyframes defeat{0%{opacity:1;transform:none;filter:none}30%{filter:brightness(3)}100%{opacity:0;transform:translateY(20px) scale(.6) rotate(-8deg);filter:blur(3px) brightness(2)}}
+.enemy-anim.idle{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-6px) scale(1.02)}}
+.slash{position:absolute;pointer-events:none;width:60%;height:60%;left:20%;top:15%;opacity:0}
+.slash.go{animation:slash .45s ease-out}
+@keyframes slash{0%{opacity:0;transform:scale(.4) rotate(-20deg)}30%{opacity:1}100%{opacity:0;transform:scale(1.3) rotate(10deg)}}
+.dmg{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(1.8rem,6vw,2.8rem);font-weight:900;color:#fff;
+  -webkit-text-stroke:2px #8a0f2e;text-shadow:0 3px 0 #000,0 0 14px #ff4d6d;pointer-events:none;animation:dmgUp 1.1s forwards;z-index:5;white-space:nowrap}
+.dmg.crit{color:#fff35c;-webkit-text-stroke:2px #8a4b00;text-shadow:0 3px 0 #000,0 0 20px #ffb300;font-size:clamp(2.3rem,8vw,3.6rem)}
+.dmg.hurt{color:#ffb3c0}
+@keyframes dmgUp{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.25)}40%{transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px)}}
+.combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(1.1rem,4vw,1.6rem);color:#fff35c;
+  text-shadow:0 2px 0 #000,0 0 12px #ff9d00;opacity:0;transition:opacity .3s;z-index:6;white-space:nowrap;font-style:italic}
+.combo.show{opacity:1;animation:pop .4s}
+@keyframes pop{0%{transform:translateX(-50%) scale(.4)}70%{transform:translateX(-50%) scale(1.2)}100%{transform:translateX(-50%) scale(1)}}
+.battle-msg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);border:1px solid var(--line);border-radius:8px;
+  padding:4px 14px;font-weight:800;font-size:.95rem;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:6}
+.sp-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:8;opacity:0}
+.sp-overlay.go{animation:spFlash 1.3s ease}
+.sp-overlay span{font-size:clamp(1.4rem,6vw,2.6rem);font-weight:900;font-style:italic;color:#fff;letter-spacing:.06em;
+  text-shadow:0 0 10px var(--spc,#ffd86b),0 0 30px var(--spc,#ffd86b),0 4px 0 #000;-webkit-text-stroke:1px #000;padding:0 10px;text-align:center}
+@keyframes spFlash{0%{opacity:0;background:rgba(255,255,255,0)}10%{opacity:1;background:rgba(255,255,255,.75)}30%{background:rgba(0,0,0,.45)}80%{opacity:1}100%{opacity:0;background:rgba(0,0,0,0)}}
+
+.qpanel{margin-top:12px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.qcat{background:linear-gradient(90deg,#7a35d6,#4453d6);padding:2px 12px;border-radius:999px;font-weight:800;font-size:.85rem}
+.qtext{font-size:clamp(1rem,3.6vw,1.2rem);font-weight:700;margin:6px 0 10px}
+.formula{font-size:clamp(1.5rem,6vw,2.1rem);font-weight:900;text-align:center;margin:8px 0;letter-spacing:.06em;color:#fff7cf;font-family:"Segoe UI","Hiragino Sans",sans-serif}
+.answer-area{display:grid;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:640px){.answer-area{grid-template-columns:1fr}}
+.inp-row{display:flex;gap:8px;align-items:center}
+#answer{flex:1;min-width:0;font:inherit;font-size:1.5rem;font-weight:800;padding:10px 12px;border-radius:10px;border:3px solid #6d7bff;background:#0a0d24;color:#fff;text-align:center}
+#answer::placeholder{color:#5c6290;font-size:1rem}
+.unit{font-weight:800;color:var(--sub);white-space:nowrap}
+.keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.key{font:inherit;font-size:1.2rem;font-weight:800;border:none;border-radius:8px;min-height:46px;background:linear-gradient(180deg,#323a78,#232955);color:#fff;
+  box-shadow:0 3px 0 #12163a;cursor:pointer;touch-action:manipulation}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #12163a}
+.key.fn{background:linear-gradient(180deg,#59607e,#383d57)}
+.key.go{grid-column:span 4;background:linear-gradient(180deg,#ffe58f,#f5a623);color:#2a1600;box-shadow:0 3px 0 #a8650c}
+.key:disabled{opacity:.5}
+.input-help{font-size:.8rem;color:var(--sub);margin-top:6px}
+.hints{display:flex;flex-direction:column;gap:6px}
+.hint{background:rgba(125,249,255,.08);border-left:4px solid #7df9ff;padding:6px 10px;border-radius:6px;font-size:.95rem;animation:fadeIn .3s}
+.hint b{color:#7df9ff}
+.feedback{margin-top:12px;border-radius:12px;padding:14px;animation:fadeIn .3s}
+.feedback.ok{background:rgba(62,224,143,.12);border:2px solid var(--ok)}
+.feedback.ng{background:rgba(255,95,126,.1);border:2px solid var(--ng)}
+.fb-title{font-size:1.35rem;font-weight:900}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.ng .fb-title{color:var(--ng)}
+.explain{background:rgba(0,0,0,.35);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:.98rem}
+.explain div{margin:2px 0}
+.lead{font-size:.95rem;color:var(--sub);font-weight:700;margin-bottom:4px}
+.eng{font-family:"Segoe UI","Helvetica Neue",Arial,"Hiragino Sans",sans-serif;font-size:clamp(1.1rem,4.4vw,1.4rem);font-weight:700;background:rgba(0,0,0,.3);padding:10px 14px;border-radius:10px;margin:6px 0;line-height:1.8;color:#fff7cf}
+.blank{display:inline-block;min-width:72px;border-bottom:3px solid var(--gold);text-align:center;color:var(--gold)}
+.passage{background:#f6efd9;color:#2a1a08;border-radius:8px;padding:12px 14px;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:1.02rem;line-height:1.65;border:4px double #8a5a2e;white-space:pre-line;margin:6px 0}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+.choice{font:inherit;font-family:"Segoe UI","Helvetica Neue",Arial,"Hiragino Sans",sans-serif;font-weight:700;font-size:1.08rem;text-align:left;padding:10px 12px;border-radius:10px;border:2px solid #3a3f8e;
+  background:linear-gradient(180deg,#232a66,#171c48);color:#fff;cursor:pointer;min-height:52px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 #0c0f2c;touch-action:manipulation}
+.choice .cn{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#4453d6;align-items:center;justify-content:center;font-size:.9rem;flex:none}
+.choice.sel{border-color:var(--gold);background:linear-gradient(180deg,#5a4a10,#3a2c06);box-shadow:0 0 12px rgba(255,216,107,.55)}
+.choice.sel .cn{background:var(--gold);color:#2a1600}
+.choice:disabled{cursor:default}
+.choice.correct{border-color:var(--ok);background:linear-gradient(180deg,#145a3a,#0b3a24)}
+.choice.correct .cn{background:var(--ok);color:#06301a}
+.choice.wrong{border-color:var(--ng);background:linear-gradient(180deg,#5a1424,#3a0b17)}
+.jp{font-weight:800;font-size:1.05rem;margin:2px 0 8px}
+.order-slot{min-height:60px;border:2px dashed var(--gold);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(0,0,0,.3)}
+.order-pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:48px}
+.chip-w{font:inherit;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:1.08rem;padding:8px 13px;border-radius:8px;border:none;background:linear-gradient(180deg,#7d8bff,#4453d6);
+  color:#fff;box-shadow:0 3px 0 #262f86;cursor:pointer;min-height:44px;touch-action:manipulation}
+.chip-w:active{transform:translateY(2px);box-shadow:0 1px 0 #262f86}
+.chip-w.used{visibility:hidden}
+.order-slot .chip-w{background:linear-gradient(180deg,#ffe58f,#f5a623);color:#2a1600;box-shadow:0 3px 0 #a8650c}
+.suffix{font-weight:900;font-size:1.3rem;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#232955;border:2px solid var(--gold);padding:8px 18px;border-radius:10px;
+  font-weight:800;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+/* ===== Victory ===== */
+.vic-title{font-size:clamp(2.2rem,10vw,4rem);font-weight:900;font-style:italic;text-align:center;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff7cf,#ffd86b 50%,#f08a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.5px #5a2a00;filter:drop-shadow(0 4px 0 #2a0f00) drop-shadow(0 0 16px rgba(255,170,0,.5));animation:pop2 .6s}
+.vic-title.retreat{background:linear-gradient(180deg,#e0e7ff,#9fb3ff 50%,#5a6fd6);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #1a2370}
+@keyframes pop2{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.vic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+@media (max-width:560px){.vic-grid{grid-template-columns:1fr 1fr}}
+.vbox{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.vbox .k{font-size:.82rem;color:var(--sub);font-weight:700}
+.vbox .v{font-size:1.5rem;font-weight:900;color:var(--gold)}
+.chest-area{text-align:center;margin:12px 0;min-height:200px;position:relative}
+.chest{width:170px;height:auto;cursor:pointer;transition:transform .2s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.chest:focus{outline:none}.chest:focus-visible{outline:3px solid #7df9ff;border-radius:12px}
+.chest.wiggle{animation:wiggle 1.2s infinite}
+@keyframes wiggle{0%,60%,100%{transform:none}70%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}90%{transform:rotate(-3deg)}}
+.chest .lid{transform-origin:30px 70px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.chest.open .lid{transform:rotate(-38deg) translate(-8px,-10px)}
+.chest .beam{opacity:0;transition:opacity .4s .2s}
+.chest.open .beam{opacity:1}
+.reward{display:none;margin:10px auto 0;max-width:340px;border-radius:14px;padding:14px;background:linear-gradient(180deg,#232955,#12163a);border:2px solid var(--gold);
+  box-shadow:0 0 30px rgba(255,216,107,.5)}
+.reward.show{display:block;animation:pop2 .6s}
+.reward svg{width:90px;height:90px;animation:spinIn .8s}
+@keyframes spinIn{0%{transform:rotate(-200deg) scale(.2)}100%{transform:none}}
+.levelup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:100;background:radial-gradient(circle,rgba(255,216,107,.35),rgba(0,0,0,.8) 70%);cursor:pointer;padding:20px;text-align:center}
+.levelup.show{display:flex;animation:fadeIn .3s}
+.levelup .lv-big{font-size:clamp(2.6rem,13vw,5.5rem);font-weight:900;font-style:italic;color:#fff35c;text-shadow:0 0 20px #ffb300,0 0 50px #ff7a00,0 5px 0 #6a3000;animation:pop2 .7s}
+.levelup .lv-detail{font-size:clamp(1rem,4vw,1.4rem);font-weight:800;margin-top:10px;animation:fadeIn .8s}
+.rays{position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(rgba(255,240,150,.18) 0 8deg,transparent 8deg 20deg);animation:spin 12s linear infinite;z-index:-1;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Records ===== */
+.rec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.rec-grid{grid-template-columns:1fr 1fr}}
+.cat-row{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
+.cat-row .bar{height:16px}
+.cat-row .bar>i{background:linear-gradient(90deg,#7a35d6,#7df9ff)}
+.cat-row.weak .bar>i{background:linear-gradient(90deg,#ff3355,#ff9a5c)}
+.wrong-item{background:rgba(0,0,0,.3);border:1px solid #3a3f6e;border-radius:10px;padding:10px 12px;margin:8px 0}
+.wrong-item .st{font-size:.75rem;font-weight:800;padding:1px 8px;border-radius:6px;margin-left:6px}
+.st.todo{background:var(--ng);color:#fff}
+.st.done{background:var(--ok);color:#06301a}
+details summary{cursor:pointer;color:#7df9ff;font-weight:700;font-size:.9rem}
+.weak-badge{display:inline-block;background:var(--ng);color:#fff;font-weight:800;padding:2px 10px;border-radius:8px}
+.sec-gap{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ========== ① タイトル画面 ========== -->
+<section id="title" class="screen active" aria-label="タイトル画面">
+  <div class="logo-wrap">
+    <svg class="logo-swords float" viewBox="0 0 260 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="tBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#7fa8d8"/></linearGradient>
+        <linearGradient id="tBlade2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bff9ff"/><stop offset="1" stop-color="#3fb8d8"/></linearGradient>
+      </defs>
+      <g transform="rotate(35 130 60)"><rect x="124" y="-20" width="12" height="110" rx="3" fill="url(#tBlade)"/><path d="M124 -20 L130 -36 L136 -20Z" fill="#e8f4ff"/><rect x="108" y="88" width="44" height="8" rx="3" fill="#ffd86b"/><rect x="126" y="96" width="8" height="22" fill="#6b3f1f"/><circle cx="130" cy="121" r="6" fill="#ffd86b"/></g>
+      <g transform="rotate(-35 130 60)"><rect x="124" y="-20" width="12" height="110" rx="3" fill="url(#tBlade2)"/><path d="M124 -20 L130 -36 L136 -20Z" fill="#bff9ff"/><rect x="108" y="88" width="44" height="8" rx="3" fill="#ffd86b"/><rect x="126" y="96" width="8" height="22" fill="#6b3f1f"/><circle cx="130" cy="121" r="6" fill="#ffd86b"/></g>
+    </svg>
+    <h1 class="logo">EIKEN QUEST</h1>
+    <div class="logo-sub">― 英検4級 対策RPG ―</div><div class="logo-sub" style="letter-spacing:.15em;margin-top:2px">英語の力で、世界を救え</div>
+  </div>
+  <div class="title-menu">
+    <button type="button" class="btn" id="btnStart">⚔ ゲームスタート</button>
+    <button type="button" class="btn blue" id="btnContinue">▶ 続きから遊ぶ</button>
+    <button type="button" class="btn purple" id="btnRecordsTitle">📜 学習記録</button>
+  </div>
+  <div class="title-info panel">
+    <div id="titleSave" class="muted"></div>
+    <div class="muted blink" style="margin-top:6px">問題に正解してモンスターを攻撃しよう！</div>
+  </div>
+</section>
+
+<!-- ========== ② キャラクター画面 ========== -->
+<section id="character" class="screen" aria-label="キャラクター画面">
+  <h2 class="sec">⚜ 勇者ステータス</h2>
+  <div class="char-grid">
+    <div class="panel">
+      <div class="hero-stage" id="charHero"></div>
+      <div class="center" style="font-weight:900;font-size:1.2rem;margin-top:4px">英語の勇者</div>
+      <div class="center muted" id="charTitleName"></div>
+    </div>
+    <div class="panel">
+      <div class="stat"><span class="k">レベル</span><span class="v" id="cLv"></span></div>
+      <div class="stat"><span class="k">HP</span><span class="v" id="cHp"></span></div>
+      <div class="stat"><span class="k">攻撃力</span><span class="v" id="cAtk"></span></div>
+      <div class="stat"><span class="k">経験値</span><span class="v" id="cExp"></span></div>
+      <div class="bar exp" style="margin:4px 0 6px"><i id="cExpBar"></i></div>
+      <div class="muted" id="cNext"></div>
+      <div class="stat" style="margin-top:8px"><span class="k">装備中</span><span class="v" id="cWeapon"></span></div>
+      <div class="row" style="margin-top:14px">
+        <button type="button" class="btn" id="btnAdventure" style="flex:1">⚔ 冒険に出る（5問）</button>
+        <button type="button" class="btn red" id="btnReviewChar" style="flex:1">🔁 復習モード</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn purple small" id="btnRecordsChar">📜 学習記録</button>
+        <button type="button" class="btn gray small" id="btnTitleChar">🏠 タイトルへ</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel sec-gap">
+    <h3 style="margin-top:0">🗡 武器コレクション（タップで装備変更）</h3>
+    <div class="weapon-list" id="weaponList"></div>
+  </div>
+</section>
+
+<!-- ========== ③ 戦闘画面 ========== -->
+<section id="battle" class="screen" aria-label="戦闘画面">
+  <div class="topbar">
+    <span class="chip" id="bStage">STAGE 1</span>
+    <span class="chip" id="bProgress">第1問 / 5</span>
+    <button type="button" class="btn gray small" id="btnQuit">中断する</button>
+  </div>
+  <div class="arena" id="arena">
+    <div class="combo" id="combo"></div>
+    <div class="fighter" id="heroBox">
+      <div class="namebar"><span>勇者 Lv<span id="bHeroLv">1</span></span><span class="hp-text" id="bHeroHpText"></span>
+        <div class="bar hp"><i id="bHeroHp"></i></div></div>
+      <div class="hero-anim" id="heroAnim"></div>
+    </div>
+    <div class="fighter" id="enemyBox">
+      <div class="namebar"><span id="bEnemyName">スライム</span><span class="hp-text" id="bEnemyHpText"></span>
+        <div class="bar hpbar"><i id="bEnemyHp"></i></div></div>
+      <div class="enemy-anim idle" id="enemyAnim" style="position:relative"></div>
+    </div>
+    <div class="sp-overlay" id="spOverlay"><span id="spText"></span></div>
+    <div class="battle-msg" id="bMsg">モンスターがあらわれた！</div>
+  </div>
+
+  <div class="panel qpanel">
+    <div class="qhead">
+      <span class="qcat" id="qCat">小数の計算</span>
+      <span class="muted" id="qExpInfo">正解で +20 EXP</span>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="answer-area">
+      <div>
+        <div id="answerUI" aria-label="解答欄"></div>
+        <button type="button" class="btn" id="btnSubmit" style="width:100%;margin-top:12px">⚔ 解答する</button>
+        <div class="input-help" id="inputHelp"></div>
+      </div>
+      <div>
+        <button type="button" class="btn blue" id="btnHint" style="width:100%">💡 ヒントを見る（あと3回）</button>
+        <div class="muted" style="margin:6px 0">※ヒントを使っても経験値はもらえるけど、少し減るよ</div>
+        <div class="hints" id="hints"></div>
+      </div>
+    </div>
+    <div id="feedback"></div>
+  </div>
+</section>
+
+<!-- ========== ④ 勝利画面 ========== -->
+<section id="victory" class="screen" aria-label="勝利画面">
+  <div class="panel">
+    <div class="vic-title" id="vTitle">VICTORY!</div>
+    <div class="center" id="vSub" style="font-weight:800;margin-top:4px"></div>
+    <div class="vic-grid">
+      <div class="vbox"><div class="k">正解数</div><div class="v" id="vCorrect"></div></div>
+      <div class="vbox"><div class="k">正答率</div><div class="v" id="vRate"></div></div>
+      <div class="vbox"><div class="k">獲得経験値</div><div class="v" id="vExp"></div></div>
+    </div>
+    <div class="explain" id="vExpDetail"></div>
+    <div class="stat"><span class="k">レベル</span><span class="v" id="vLv"></span></div>
+    <div class="bar exp" style="margin:4px 0"><i id="vExpBar"></i></div>
+    <div class="muted" id="vNext"></div>
+    <div class="chest-area" id="chestArea"></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button type="button" class="btn" id="btnNext">⚔ 次の冒険へ進む</button>
+      <button type="button" class="btn blue" id="btnCharV">🛡 ステータス・装備</button>
+      <button type="button" class="btn purple" id="btnRecordsV">📜 学習記録</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ⑤ 学習記録画面 ========== -->
+<section id="records" class="screen" aria-label="学習記録画面">
+  <h2 class="sec">📜 学習記録</h2>
+  <div class="rec-grid">
+    <div class="vbox"><div class="k">総解答数</div><div class="v" id="rTotal"></div></div>
+    <div class="vbox"><div class="k">正解数</div><div class="v" id="rCorrect"></div></div>
+    <div class="vbox"><div class="k">正答率</div><div class="v" id="rRate"></div></div>
+    <div class="vbox"><div class="k">冒険回数 / 勝利</div><div class="v" id="rAdv"></div></div>
+  </div>
+  <div class="panel sec-gap">
+    <h3 style="margin-top:0">📊 分野別の正答率</h3>
+    <div id="rWeak" style="margin-bottom:6px"></div>
+    <div id="rCats"></div>
+  </div>
+  <div class="panel sec-gap">
+    <h3 style="margin-top:0">❌ 間違えた問題の一覧</h3>
+    <div class="row" style="margin-bottom:6px">
+      <button type="button" class="btn red" id="btnReviewRec">🔁 間違えた問題だけ復習する</button>
+    </div>
+    <div id="rWrong"></div>
+  </div>
+  <div class="row sec-gap">
+    <button type="button" class="btn blue" id="btnCharR">🛡 ステータスへ</button>
+    <button type="button" class="btn gray" id="btnTitleR">🏠 タイトルへ</button>
+    <button type="button" class="btn gray small" id="btnReset" style="margin-left:auto">データを消去</button>
+  </div>
+</section>
+
+<div class="levelup" id="levelup" role="dialog" aria-live="assertive">
+  <div class="rays"></div>
+  <div class="lv-big">LEVEL UP!</div>
+  <div class="lv-detail" id="lvDetail"></div>
+  <div class="muted" style="margin-top:16px">タップして閉じる</div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   データ定義
+   ========================================================= */
+var SAVE_KEY = 'eikenquest4_save_v1';
+
+var WEAPONS = {
+  wood:    {name:'木の剣',   atk:0,  color:'#c08a4f', glow:'rgba(0,0,0,0)',        rarity:'N',   sp:'ブレイブスラッシュ',   spc:'#ffd86b', desc:'冒険の始まりの剣'},
+  iron:    {name:'鉄の剣',   atk:5,  color:'#dfe7f2', glow:'rgba(200,220,255,.6)', rarity:'R',   sp:'アイアンクラッシュ',   spc:'#cfe3ff', desc:'よく鍛えられた鋼の剣'},
+  fire:    {name:'炎の剣',   atk:10, color:'#ff6a2b', glow:'rgba(255,110,40,.95)', rarity:'SR',  sp:'フレイムバースト',     spc:'#ff6a2b', desc:'刃に炎が宿る剣'},
+  thunder: {name:'雷の剣',   atk:15, color:'#ffe94d', glow:'rgba(255,240,80,.95)', rarity:'SSR', sp:'サンダーブレイク',     spc:'#fff35c', desc:'いかずちをまとう剣'},
+  legend:  {name:'伝説の剣', atk:25, color:'#7df9ff', glow:'rgba(125,249,255,1)',  rarity:'UR',  sp:'レジェンドストライク', spc:'#7df9ff', desc:'選ばれし者だけが持てる剣'}
+};
+var WEAPON_ORDER = ['wood','iron','fire','thunder','legend'];
+var DROP_TABLE = [['iron',45],['fire',30],['thunder',18],['legend',7]];
+
+var MONSTERS = [
+  {key:'slime',  name:'ワードスライム'},
+  {key:'goblin', name:'グラマーゴブリン'},
+  {key:'wolf',   name:'フレーズウルフ'},
+  {key:'golem',  name:'センテンスゴーレム'},
+  {key:'dragon', name:'リーディングドラゴン'}
+];
+
+var CATEGORIES = ['単語','文法','会話表現','並べかえ','読解'];
+var LEADS = {
+  '単語':'（　　）に入るもっとも適切なものを1つ選ぼう。',
+  '文法':'（　　）に入るもっとも適切なものを1つ選ぼう。',
+  '会話表現':'会話の（　　）に入るもっとも適切なものを1つ選ぼう。',
+  '並べかえ':'日本文に合うように、単語を正しい順番に並べかえよう。',
+  '読解':'次の英文を読んで、質問の答えとしてもっとも適切なものを選ぼう。'
+};
+/* すべてオリジナル問題。choice の opts は先頭が正解（表示時はシャッフル） */
+var QUESTIONS = [
+  /* ===== 単語 ===== */
+  {id:'v1', cat:'単語', type:'choice', text:'I usually ___ my teeth after breakfast.', opts:['brush','cut','open','read'],
+   hints:['【考え方】まず文の意味を考えよう。my teeth は「私の歯」という意味だよ。',
+          '【方向性】「朝食のあと、歯を〜する」。毎日することを表す動詞を探そう。',
+          '【具体的な手順】cut＝切る、open＝開ける、read＝読む。「歯をみがく」に合うのは残りの1つ！'],
+   explain:['訳：私はふだん、朝食のあとに歯をみがきます。','brush one\'s teeth で「歯をみがく」という決まった言い方。','cut＝切る／open＝開ける／read＝読む では意味が合わない。']},
+  {id:'v2', cat:'単語', type:'choice', text:'It\'s very cold today. Please wear your ___ when you go out.', opts:['coat','desk','window','lunch'],
+   hints:['【考え方】cold＝寒い、wear＝着る・身につける、go out＝外出する。',
+          '【方向性】寒い日に外出するとき「着る」ものはどれかな？',
+          '【具体的な手順】desk＝机、window＝窓、lunch＝昼食 は着られない。着られるものを選ぼう。'],
+   explain:['訳：今日はとても寒いです。外出するときはコートを着てね。','wear は「（服などを）着ている・身につける」。','desk＝机／window＝窓／lunch＝昼食 は着るものではない。']},
+  {id:'v3', cat:'単語', type:'choice', text:'My sister is a ___. She works at a hospital and helps sick people.', opts:['nurse','pilot','cook','farmer'],
+   hints:['【考え方】2つ目の文が大きなヒント。どこで何をしている人かな？',
+          '【方向性】hospital＝病院、sick people＝病気の人々。病院で病気の人を助ける仕事は？',
+          '【具体的な手順】pilot＝パイロット、cook＝料理人、farmer＝農場で働く人。病院で働く仕事を選ぼう。'],
+   explain:['訳：私の姉（妹）は看護師です。彼女は病院で働き、病気の人々を助けています。','nurse＝看護師。','pilot＝パイロット／cook＝料理人／farmer＝農家 は病院の仕事ではない。']},
+  {id:'v4', cat:'単語', type:'choice', text:'Tom ___ a lot of pictures during his trip to Kyoto last month.', opts:['took','made','gave','went'],
+   hints:['【考え方】last month（先月）があるので、過去の文だよ。',
+          '【方向性】「写真をとる」は英語で take pictures と言うよ。',
+          '【具体的な手順】take の過去形を選ぼう。made は make、gave は give、went は go の過去形。'],
+   explain:['訳：トムは先月の京都旅行のあいだに、たくさんの写真をとりました。','take pictures＝写真をとる。過去の文なので take の過去形 took。','made（make）／gave（give）／went（go）は意味が合わない。']},
+  {id:'v5', cat:'単語', type:'choice', text:'December is the ___ month of the year.', opts:['twelfth','tenth','first','eleventh'],
+   hints:['【考え方】「1年の〜番目の月」。「〜番目」を表す語（序数）を選ぶ問題だよ。',
+          '【方向性】December は何月かな？その数の「〜番目」を表す語を選ぼう。',
+          '【具体的な手順】December＝12月。first＝1番目、tenth＝10番目、eleventh＝11番目。12番目は？'],
+   explain:['訳：12月は1年の12番目の月です。','December＝12月なので「12番目」＝twelfth。','first＝1番目／tenth＝10番目／eleventh＝11番目。']},
+  /* ===== 文法 ===== */
+  {id:'g1', cat:'文法', type:'choice', text:'Look! Ken ___ soccer with his friends now.', opts:['is playing','plays','played','play'],
+   hints:['【考え方】文の最後の now（今）に注目しよう。',
+          '【方向性】「今〜しているところ」は現在進行形〈be動詞＋動詞のing形〉で表すよ。',
+          '【具体的な手順】主語 Ken は3人称単数なので be動詞は is。is ＋ play の ing形 を選ぼう。'],
+   explain:['訳：見て！ケンは今、友だちとサッカーをしています。','now があるので現在進行形〈be動詞＋〜ing〉。','主語 Ken に合う be動詞は is → is playing。']},
+  {id:'g2', cat:'文法', type:'choice', text:'I ___ to the library yesterday.', opts:['went','go','goes','going'],
+   hints:['【考え方】yesterday（昨日）があるので、過去の話だよ。',
+          '【方向性】go の過去形を選ぼう。go は不規則に形が変わる動詞だよ。',
+          '【具体的な手順】go → went（過去形）。goes は現在の3人称単数、going は ing形。'],
+   explain:['訳：私は昨日、図書館へ行きました。','yesterday があるので過去形。go の過去形は went（不規則動詞）。']},
+  {id:'g3', cat:'文法', type:'choice', text:'This bag is ___ than that one.', opts:['bigger','big','biggest','more big'],
+   hints:['【考え方】than（〜よりも）があるので、2つを比べる文だよ。',
+          '【方向性】2つを比べるときは比較級（〜er）を使うよ。',
+          '【具体的な手順】big の比較級は g を重ねて -er をつける形。more big とは言わないよ。'],
+   explain:['訳：このかばんは、あのかばんよりも大きいです。','than があるので比較級。big → bigger（g を重ねる）。','biggest は最上級、more big は誤り。one は bag のくり返しを避ける語。']},
+  {id:'g4', cat:'文法', type:'choice', text:'Look at those dark clouds. It\'s going ___ rain soon.', opts:['to','for','at','on'],
+   hints:['【考え方】dark clouds＝黒い雲。これから先のことを予想している文だよ。',
+          '【方向性】未来を表す〈be going ___ ＋動詞の原形〉の形を思い出そう。',
+          '【具体的な手順】be going to ＋動詞の原形 で「〜しそうだ・〜するつもりだ」。'],
+   explain:['訳：あの黒い雲を見て。もうすぐ雨が降りそうです。','〈be going to＋動詞の原形〉で「〜しそうだ・〜するつもりだ」という未来の表現。']},
+  {id:'g5', cat:'文法', type:'choice', text:'There ___ three cats under the table.', opts:['are','is','am','be'],
+   hints:['【考え方】There is / There are は「〜がある・〜がいる」という意味だよ。',
+          '【方向性】be動詞の後ろにくる名詞が「1つ」か「2つ以上」かで is と are を使い分けるよ。',
+          '【具体的な手順】three cats は3ぴき＝複数。複数のときの be動詞を選ぼう。'],
+   explain:['訳：テーブルの下にネコが3びきいます。','There is ＋単数／There are ＋複数。three cats は複数なので are。']},
+  /* ===== 会話表現 ===== */
+  {id:'c1', cat:'会話表現', type:'choice', text:'A: Would you like some more cake?<br>B: ___ I\'m full.', opts:['No, thank you.','Yes, I do.','Here you are.','That\'s right.'],
+   hints:['【考え方】Would you like 〜? は「〜はいかがですか」とすすめる表現だよ。',
+          '【方向性】B は最後に I\'m full.（おなかがいっぱい）と言っているね。すすめられたものをどうする？',
+          '【具体的な手順】ていねいに断る表現を選ぼう。Here you are.＝はい、どうぞ／That\'s right.＝その通り。'],
+   explain:['訳：A「ケーキをもう少しいかがですか」 B「いいえ、けっこうです。おなかがいっぱいです」','No, thank you. はていねいに断る表現。','Would you like 〜? に Yes, I do. とは答えない。']},
+  {id:'c2', cat:'会話表現', type:'choice', text:'Boy: Hi, Mom. I\'m home.<br>Mother: ___ How was school?', opts:['Welcome back.','See you later.','Good night.','You\'re welcome.'],
+   hints:['【考え方】I\'m home. は日本語の「ただいま」にあたる表現だよ。',
+          '【方向性】帰ってきた家族にかける言葉はどれかな？',
+          '【具体的な手順】See you later.＝またあとでね／Good night.＝おやすみ／You\'re welcome.＝どういたしまして。'],
+   explain:['訳：男の子「やあ、お母さん。ただいま」 母「おかえりなさい。学校はどうだった？」','Welcome back.（Welcome home.）＝おかえりなさい。']},
+  {id:'c3', cat:'会話表現', type:'choice', text:'Girl: Thank you for helping me with my homework.<br>Boy: ___', opts:['You\'re welcome.','I\'m sorry.','Me, too.','Nice to meet you.'],
+   hints:['【考え方】Thank you for 〜ing. は「〜してくれてありがとう」という意味だよ。',
+          '【方向性】お礼を言われたときの返事を選ぼう。',
+          '【具体的な手順】I\'m sorry.＝ごめんなさい／Me, too.＝私も／Nice to meet you.＝はじめまして。'],
+   explain:['訳：女の子「宿題を手伝ってくれてありがとう」 男の子「どういたしまして」','お礼への返事は You\'re welcome.（どういたしまして）。']},
+  {id:'c4', cat:'会話表現', type:'choice', text:'A: What\'s the matter, Kenta? You look tired.<br>B: ___', opts:['I have a headache.','It\'s on the desk.','At seven o\'clock.','With my friends.'],
+   hints:['【考え方】What\'s the matter? は「どうしたの？」と相手の様子をたずねる表現だよ。',
+          '【方向性】「どうしたの？つかれているみたい」と聞かれたら、自分の具合を答えるよ。',
+          '【具体的な手順】It\'s on the desk.＝机の上にある／At seven o\'clock.＝7時に／With my friends.＝友だちと。具合を答えているのは？'],
+   explain:['訳：A「どうしたの、ケンタ？つかれているみたいだね」 B「頭が痛いんだ」','headache＝頭痛。What\'s the matter? には体調や困っていることを答える。']},
+  {id:'c5', cat:'会話表現', type:'choice', text:'Customer: How much is this T-shirt?<br>Clerk: ___', opts:['It\'s 1,500 yen.','It\'s blue.','It\'s mine.','It\'s Sunday.'],
+   hints:['【考え方】How much 〜? は何をたずねる表現かな？',
+          '【方向性】How much is 〜? は「〜はいくらですか」と値段をたずねる表現だよ。',
+          '【具体的な手順】値段を答えている選択肢を選ぼう。blue＝青、mine＝私のもの、Sunday＝日曜日。'],
+   explain:['訳：客「このTシャツはいくらですか」 店員「1,500円です」','How much is 〜? ＝値段をたずねる表現。']},
+  /* ===== 並べかえ ===== */
+  {id:'o1', cat:'並べかえ', type:'order', jp:'私は毎朝7時に起きます。', words:['I','get','up','at','seven','every','morning'], suffix:'.',
+   answers:['I get up at seven every morning','I get up every morning at seven','Every morning I get up at seven'],
+   hints:['【考え方】英語は〈主語＋動詞〉から始めるのが基本。主語は「私は」＝I だよ。',
+          '【方向性】「起きる」＝get up、「7時に」＝at seven、「毎朝」＝every morning のかたまりを作ろう。',
+          '【具体的な手順】I get up のあとに、「7時に」→「毎朝」の順でかたまりを続けよう。'],
+   explain:['「起きる」＝get up、「7時に」＝at seven、「毎朝」＝every morning。','〈主語＋動詞〉I get up のあとに時を表す語句を続ける。','（I get up every morning at seven. なども正解）']},
+  {id:'o2', cat:'並べかえ', type:'order', jp:'あなたは何のスポーツが好きですか。', words:['What','sport','do','you','like'], suffix:'?',
+   answers:['What sport do you like'],
+   hints:['【考え方】「何の〜」とたずねる文は、疑問詞 What で文を始めるよ。',
+          '【方向性】「何のスポーツ」＝What sport をひとかたまりにして文の最初に置こう。',
+          '【具体的な手順】What sport のあとに、ふつうの疑問文の形 do you like を続けよう。'],
+   explain:['「何のスポーツ」＝What sport を文の最初に置く。','そのあとに一般動詞の疑問文の語順 do you like を続ける。']},
+  {id:'o3', cat:'並べかえ', type:'order', jp:'私の兄はギターをひくことができます。', words:['My','brother','can','play','the','guitar'], suffix:'.',
+   answers:['My brother can play the guitar'],
+   hints:['【考え方】「〜することができる」は can を使うよ。',
+          '【方向性】〈主語＋can＋動詞の原形〉の順番。楽器をひくときは楽器名の前に the をつけるよ。',
+          '【具体的な手順】My brother（主語）→ can → play → the guitar の順。'],
+   explain:['〈主語＋can＋動詞の原形〉で「〜することができる」。','「ギターをひく」＝play the guitar（楽器には the をつける）。']},
+  {id:'o4', cat:'並べかえ', type:'order', jp:'私は宿題を終わらせなければなりません。', words:['I','have','to','finish','my','homework'], suffix:'.',
+   answers:['I have to finish my homework'],
+   hints:['【考え方】「〜しなければならない」を表す表現を思い出そう。',
+          '【方向性】〈have to＋動詞の原形〉で「〜しなければならない」だよ。',
+          '【具体的な手順】I → have to → finish（終わらせる）→ my homework（私の宿題）の順。'],
+   explain:['〈have to＋動詞の原形〉＝「〜しなければならない」。','finish my homework＝宿題を終わらせる。']},
+  {id:'o5', cat:'並べかえ', type:'order', jp:'この本はあの本よりおもしろいです。', words:['This','book','is','more','interesting','than','that','one'], suffix:'.',
+   answers:['This book is more interesting than that one'],
+   hints:['【考え方】2つを比べる文。interesting のような長い語の比較級は more を使うよ。',
+          '【方向性】〈主語＋is＋more interesting＋than＋比べる相手〉の順番だよ。',
+          '【具体的な手順】This book is → more interesting → than → that one（one は book の代わり）。'],
+   explain:['長い形容詞の比較級は〈more＋形容詞〉→ more interesting。','than ＋比べる相手。that one の one は book のくり返しを避ける語。']},
+  /* ===== 読解 ===== */
+  {id:'r1', cat:'読解', type:'choice', passage:'Midori Town Summer Festival\nDate: Saturday, August 10\nTime: 4 p.m. to 9 p.m.\nPlace: Midori Park\nThere will be fireworks at 8:30 p.m.\nFood and drinks are sold near the park gate.',
+   question:'What time will the fireworks start?', opts:['At 8:30 p.m.','At 4 p.m.','At 9 p.m.','At 10 a.m.'],
+   hints:['【考え方】質問の fireworks は「花火」。What time＝何時に、をたずねているよ。',
+          '【方向性】本文の中で fireworks という単語を探そう。',
+          '【具体的な手順】There will be fireworks at 〜. の「〜」が答え。4 p.m. to 9 p.m. はお祭り全体の時間だよ。'],
+   explain:['質問：花火は何時に始まりますか。','本文5行目「午後8時30分に花火があります」より At 8:30 p.m.','4 p.m.〜9 p.m. はお祭りの開催時間なので注意。']},
+  {id:'r2', cat:'読解', type:'choice', passage:'Hi Emma,\nI\'m going to go to the zoo with my family this Sunday. My little brother wants to see the pandas. Do you want to come with us? We will leave my house at nine.\nYuki',
+   question:'Who wants to see the pandas?', opts:['Yuki\'s brother.','Yuki.','Emma.','Emma\'s mother.'],
+   hints:['【考え方】Who＝だれ。パンダを見たいのは「だれ」かを探そう。',
+          '【方向性】本文で pandas が出てくる文を見つけよう。主語はだれかな？',
+          '【具体的な手順】My little brother wants to see the pandas. このメールを書いたのは Yuki なので、my little brother は「Yuki の弟」。'],
+   explain:['質問：パンダを見たいのはだれですか。','「私の弟がパンダを見たがっている」とあり、メールを書いたのは Yuki。','→ Yuki の弟（Yuki\'s brother）。']},
+  {id:'r3', cat:'読解', type:'choice', passage:'Mike lives in Canada. Last summer, he visited Japan with his father. They stayed in Osaka for five days. Mike liked takoyaki very much. He wants to visit Japan again next year.',
+   question:'How long did Mike stay in Osaka?', opts:['For five days.','For three days.','For one week.','For two weeks.'],
+   hints:['【考え方】How long＝どのくらいの間。期間をたずねているよ。',
+          '【方向性】本文で stay（stayed）と Osaka が出てくる文を探そう。',
+          '【具体的な手順】They stayed in Osaka for 〜. の「〜」の部分が答え。'],
+   explain:['質問：マイクはどのくらいの間、大阪に滞在しましたか。','本文3文目「彼らは5日間大阪に滞在した」より For five days.']},
+  {id:'r4', cat:'読解', type:'choice', passage:'Aya\'s school has a sports day every October. This year, it rained on that day, so they had it on the next Saturday. Aya ran in the relay, and her team won.',
+   question:'Why did they have sports day on the next Saturday?', opts:['Because it rained.','Because Aya was sick.','Because her team won.','Because it was October.'],
+   hints:['【考え方】Why＝なぜ。理由をたずねているよ。',
+          '【方向性】本文の so（だから）に注目。so の前に理由が書かれているよ。',
+          '【具体的な手順】it rained on that day, so they had it on the next Saturday. → so の前の部分が理由。'],
+   explain:['質問：なぜ次の土曜日に運動会を行ったのですか。','「その日に雨が降ったので（so）次の土曜日に行った」より Because it rained.','〈A, so B〉＝「A だから B」。']},
+  {id:'r5', cat:'読解', type:'choice', passage:'City Library\nOpen: Tuesday to Sunday, 9 a.m. to 6 p.m.\nClosed: Mondays\nYou can borrow five books for two weeks.',
+   question:'How many books can you borrow at one time?', opts:['Five.','Two.','Six.','Nine.'],
+   hints:['【考え方】How many books＝何冊の本。数をたずねているよ。',
+          '【方向性】本文で borrow（借りる）という単語を探そう。',
+          '【具体的な手順】You can borrow 〜 books for two weeks. の「〜」が冊数。two weeks は借りられる期間だよ。'],
+   explain:['質問：一度に何冊の本を借りられますか。','最終行「5冊の本を2週間借りられる」より Five.','two は期間（2週間）、6・9 は開館時間の数字なので注意。']}
+];
+function capFirst(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+QUESTIONS.forEach(function(q){
+  if(q.type === 'order'){
+    q.answerText = capFirst(q.answers[0]) + q.suffix;
+    q.html = '<div class="lead">' + LEADS[q.cat] + '</div>';
+    q.plain = q.jp;
+    q.say = q.answerText;
+  } else if(q.passage){
+    q.answerText = q.opts[0];
+    q.html = '<div class="lead">' + LEADS[q.cat] + '</div><div class="passage">' + q.passage.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div><div class="eng">Q. ' + q.question + '</div>';
+    q.plain = 'Q. ' + q.question + '（' + q.passage.split('\n')[0].slice(0,40) + '…）';
+    q.say = q.passage + '\n' + q.question + '\n' + q.opts[0];
+  } else {
+    q.answerText = q.opts[0];
+    q.html = '<div class="lead">' + LEADS[q.cat] + '</div><div class="eng">' + q.text.replace('___','<span class="blank">（　　）</span>') + '</div>';
+    q.plain = q.text.replace(/<br>/g,' ／ ').replace('___','（　　）');
+    q.say = q.text.replace('___', q.opts[0]).replace(/<br>/g,' ').replace(/(^|\s)(A|B|Boy|Girl|Mother|Customer|Clerk):\s*/g,' ').trim();
+  }
+  q.explain = q.explain.concat(['答え：<b>' + q.answerText.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</b>']);
+});
+var QMAP = {};
+QUESTIONS.forEach(function(q){ QMAP[q.id] = q; });
+
+var EXP_BY_HINT = [20, 14, 10, 6];   // ヒント使用数 0,1,2,3 の正解時EXP
+var DEFEAT_BONUS = 40;
+var DUP_WEAPON_BONUS = 20;
+
+/* =========================================================
+   セーブデータ
+   ========================================================= */
+var HAS_LS = (function(){ try{ localStorage.setItem('__mq_t','1'); localStorage.removeItem('__mq_t'); return true; }catch(e){ return false; } })();
+
+function defaults(){
+  return {v:1, started:false, level:1, exp:0, weapons:['wood'], equipped:'wood',
+          total:0, correct:0, history:{}, wrong:[], adventures:0, wins:0, lastPlayed:0};
+}
+function sanitize(d){
+  var s = defaults();
+  if(!d || typeof d !== 'object') return s;
+  s.started = !!d.started;
+  s.level = Math.max(1, Math.min(99, parseInt(d.level,10) || 1));
+  s.exp = Math.max(0, parseInt(d.exp,10) || 0);
+  s.weapons = Array.isArray(d.weapons) ? d.weapons.filter(function(w){ return WEAPONS[w]; }) : ['wood'];
+  if(s.weapons.indexOf('wood') < 0) s.weapons.unshift('wood');
+  s.weapons = s.weapons.filter(function(w,i,a){ return a.indexOf(w) === i; });
+  s.equipped = (WEAPONS[d.equipped] && s.weapons.indexOf(d.equipped) >= 0) ? d.equipped : 'wood';
+  s.total = Math.max(0, parseInt(d.total,10) || 0);
+  s.correct = Math.max(0, Math.min(s.total, parseInt(d.correct,10) || 0));
+  s.history = (d.history && typeof d.history === 'object') ? d.history : {};
+  s.wrong = Array.isArray(d.wrong) ? d.wrong.filter(function(id){ return QMAP[id]; }) : [];
+  s.adventures = Math.max(0, parseInt(d.adventures,10) || 0);
+  s.wins = Math.max(0, parseInt(d.wins,10) || 0);
+  s.lastPlayed = parseInt(d.lastPlayed,10) || 0;
+  return s;
+}
+function loadSave(){
+  if(!HAS_LS) return defaults();
+  try{ var raw = localStorage.getItem(SAVE_KEY); if(raw) return sanitize(JSON.parse(raw)); }catch(e){}
+  return defaults();
+}
+function persist(){
+  save.lastPlayed = Date.now();
+  if(!HAS_LS) return;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+var save = loadSave();
+
+/* =========================================================
+   ステータス計算
+   ========================================================= */
+function needExp(lv){ return 50 + (lv - 1) * 25; }
+function baseAtk(lv){ return 10 + (lv - 1) * 3; }
+function maxHp(lv){ return 100 + (lv - 1) * 10; }
+function totalAtk(){ return baseAtk(save.level) + WEAPONS[save.equipped].atk; }
+function addExp(amount){
+  var ups = 0;
+  save.exp += Math.max(0, Math.floor(amount));
+  while(save.level < 99 && save.exp >= needExp(save.level)){
+    save.exp -= needExp(save.level);
+    save.level++;
+    ups++;
+  }
+  if(save.level >= 99){ save.level = 99; save.exp = Math.min(save.exp, needExp(99) - 1); }
+  return ups;
+}
+function rankTitle(lv){
+  if(lv >= 30) return '称号：英語の覇者';
+  if(lv >= 20) return '称号：文法の賢者';
+  if(lv >= 12) return '称号：単語の騎士';
+  if(lv >= 6)  return '称号：見習い剣士';
+  return '称号：駆け出しの勇者';
+}
+
+/* =========================================================
+   解答判定
+   ========================================================= */
+function normEn(t){
+  t = String(t == null ? '' : t);
+  if(t.normalize) t = t.normalize('NFKC');
+  return t.toLowerCase().replace(/[\u2018\u2019`]/g,"'").replace(/[.,!?。、！？]/g,' ').replace(/\s+/g,' ').trim();
+}
+// 戻り値 {ok:boolean, note:string}
+function judge(q, raw){
+  if(q.type === 'order'){
+    var a = normEn(raw);
+    return {ok: q.answers.some(function(x){ return normEn(x) === a; }), note:''};
+  }
+  return {ok: normEn(raw) === normEn(q.opts[0]), note:''};
+}
+
+/* =========================================================
+   SVG アート
+   ========================================================= */
+var uid = 0;
+function heroSVG(weaponId){
+  var w = WEAPONS[weaponId] || WEAPONS.wood; var p = 'h' + (uid++);
+  return '<svg viewBox="0 0 200 230" role="img" aria-label="勇者" style="--blade:'+w.color+';--glow:'+w.glow+'">' +
+  '<defs>' +
+   '<linearGradient id="'+p+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbcff"/><stop offset="1" stop-color="#2b4fb8"/></linearGradient>' +
+   '<linearGradient id="'+p+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8d9bb5"/></linearGradient>' +
+   '<linearGradient id="'+p+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset="1" stop-color="#7a0c28"/></linearGradient>' +
+   '<linearGradient id="'+p+'sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58f"/><stop offset="1" stop-color="#c77a00"/></linearGradient>' +
+  '</defs>' +
+  '<ellipse cx="100" cy="220" rx="62" ry="8" fill="rgba(0,0,0,.35)"/>' +
+  '<path d="M70 92 L44 204 Q100 220 156 204 L130 92 Z" fill="url(#'+p+'c)"/>' +
+  '<rect x="78" y="158" width="18" height="52" rx="5" fill="#262b48"/><rect x="104" y="158" width="18" height="52" rx="5" fill="#262b48"/>' +
+  '<rect x="72" y="200" width="28" height="13" rx="5" fill="#5a3b22"/><rect x="100" y="200" width="28" height="13" rx="5" fill="#5a3b22"/>' +
+  '<path d="M68 95 Q100 82 132 95 L128 166 Q100 175 72 166 Z" fill="url(#'+p+'a)" stroke="#16296b" stroke-width="2"/>' +
+  '<path d="M84 104 L100 128 L116 104" stroke="#ffd86b" stroke-width="4" fill="none" stroke-linejoin="round"/>' +
+  '<rect x="72" y="148" width="56" height="10" fill="#4a2f1a"/><rect x="93" y="146" width="14" height="14" rx="2" fill="#ffd86b"/>' +
+  '<ellipse cx="68" cy="100" rx="17" ry="12" fill="url(#'+p+'s)" stroke="#5c6b86" stroke-width="1.5"/>' +
+  '<ellipse cx="132" cy="100" rx="17" ry="12" fill="url(#'+p+'s)" stroke="#5c6b86" stroke-width="1.5"/>' +
+  '<path d="M36 112 L70 104 L72 142 Q60 166 38 154 Z" fill="url(#'+p+'sh)" stroke="#6a3d00" stroke-width="2"/>' +
+  '<path d="M54 116 L56 146 M44 130 L66 128" stroke="#b3122f" stroke-width="5" stroke-linecap="round"/>' +
+  '<circle cx="100" cy="62" r="24" fill="#ffd2a8"/>' +
+  '<path d="M76 60 Q74 28 100 28 Q126 28 124 60 L118 54 Q100 44 82 54 Z" fill="url(#'+p+'s)" stroke="#5c6b86" stroke-width="2"/>' +
+  '<rect x="97" y="30" width="6" height="22" fill="#ffd86b"/>' +
+  '<path d="M100 30 Q110 6 138 12 Q120 18 114 34 Z" fill="#ff4d6d"/>' +
+  '<path d="M86 63 L95 61 M105 61 L114 63" stroke="#1a1033" stroke-width="3" stroke-linecap="round"/>' +
+  '<circle cx="91" cy="68" r="3.2" fill="#1a1033"/><circle cx="109" cy="68" r="3.2" fill="#1a1033"/>' +
+  '<circle cx="92" cy="67" r="1" fill="#fff"/><circle cx="110" cy="67" r="1" fill="#fff"/>' +
+  '<path d="M94 78 Q100 81 106 78" stroke="#a0522d" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+  '<g transform="rotate(-32 142 132)">' +
+    '<rect x="137" y="36" width="10" height="90" rx="2" style="fill:var(--blade);filter:drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 12px var(--glow))"/>' +
+    '<path d="M137 37 L142 20 L147 37 Z" style="fill:var(--blade)"/>' +
+    '<rect x="141" y="40" width="2" height="82" fill="rgba(255,255,255,.55)"/>' +
+    '<rect x="126" y="124" width="32" height="7" rx="3" fill="#ffd86b"/>' +
+    '<rect x="138" y="131" width="8" height="20" fill="#5a3b22"/>' +
+    '<circle cx="142" cy="154" r="5" fill="#ffd86b"/>' +
+    '<circle cx="142" cy="140" r="8" fill="#ffd2a8" stroke="#c98d5e"/>' +
+  '</g>' +
+  '</svg>';
+}
+
+function weaponSVG(id){
+  var w = WEAPONS[id]; var p = 'w' + (uid++);
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="'+p+'"><stop offset="0" stop-color="'+w.glow+'"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>' +
+   '<circle cx="50" cy="50" r="46" fill="url(#'+p+')"/>' +
+   '<g transform="rotate(45 50 50)"><rect x="46" y="8" width="8" height="60" rx="2" fill="'+w.color+'"/><path d="M46 9 L50 -2 L54 9Z" fill="'+w.color+'"/>' +
+   '<rect x="49" y="12" width="2" height="54" fill="rgba(255,255,255,.5)"/>' +
+   '<rect x="36" y="66" width="28" height="6" rx="2" fill="#ffd86b"/><rect x="47" y="72" width="6" height="16" fill="#5a3b22"/><circle cx="50" cy="91" r="4" fill="#ffd86b"/></g></svg>';
+}
+
+function monsterSVG(key){
+  var p = 'm' + (uid++);
+  var s = '<svg viewBox="0 0 200 200" role="img" aria-label="モンスター"><ellipse cx="100" cy="188" rx="70" ry="9" fill="rgba(0,0,0,.35)"/>';
+  if(key === 'slime'){
+    s += '<defs><radialGradient id="'+p+'" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9ff3ff"/><stop offset=".5" stop-color="#2fa6ff"/><stop offset="1" stop-color="#0b3fa8"/></radialGradient></defs>' +
+      '<path d="M24 182 Q20 120 64 84 Q90 40 100 30 Q112 46 138 84 Q182 122 176 182 Z" fill="url(#'+p+')" stroke="#062a70" stroke-width="3"/>' +
+      '<ellipse cx="70" cy="90" rx="12" ry="20" fill="rgba(255,255,255,.45)" transform="rotate(30 70 90)"/>' +
+      '<path d="M62 120 L88 128 M138 120 L112 128" stroke="#062a70" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="78" cy="138" rx="10" ry="12" fill="#fff"/><ellipse cx="122" cy="138" rx="10" ry="12" fill="#fff"/>' +
+      '<circle cx="81" cy="140" r="6" fill="#111"/><circle cx="119" cy="140" r="6" fill="#111"/>' +
+      '<path d="M80 160 Q100 172 120 160 L114 166 L108 160 L100 168 L92 160 L86 166 Z" fill="#062a70"/>';
+  } else if(key === 'goblin'){
+    s += '<defs><linearGradient id="'+p+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee05a"/><stop offset="1" stop-color="#2f7a1f"/></linearGradient></defs>' +
+      '<g transform="rotate(25 150 110)"><rect x="146" y="30" width="14" height="110" rx="6" fill="#7a4a24" stroke="#3a1f0a" stroke-width="2"/><circle cx="153" cy="40" r="20" fill="#8a5a2e" stroke="#3a1f0a" stroke-width="3"/><path d="M140 30 l-8 -6 M166 30 l8 -6 M153 20 l0 -10" stroke="#ccc" stroke-width="4"/></g>' +
+      '<path d="M60 120 Q100 108 140 120 L134 182 L66 182 Z" fill="#6b3f1f" stroke="#2a1608" stroke-width="2"/>' +
+      '<path d="M66 140 L134 140" stroke="#c9a36b" stroke-width="5"/>' +
+      '<path d="M30 60 L68 80 L60 96 Z M170 60 L132 80 L140 96 Z" fill="url(#'+p+')" stroke="#1f4a12" stroke-width="2"/>' +
+      '<ellipse cx="100" cy="88" rx="42" ry="40" fill="url(#'+p+')" stroke="#1f4a12" stroke-width="3"/>' +
+      '<path d="M72 74 L94 84 M128 74 L106 84" stroke="#1f2a0a" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="84" cy="90" rx="8" ry="6" fill="#ffe94d"/><ellipse cx="116" cy="90" rx="8" ry="6" fill="#ffe94d"/>' +
+      '<circle cx="85" cy="90" r="3" fill="#000"/><circle cx="115" cy="90" r="3" fill="#000"/>' +
+      '<path d="M80 108 Q100 120 120 108" stroke="#1f2a0a" stroke-width="3" fill="#3a0a0a"/>' +
+      '<path d="M86 110 l4 8 l4 -7 M106 111 l4 7 l4 -8" fill="#fff"/>';
+  } else if(key === 'wolf'){
+    s += '<defs><linearGradient id="'+p+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fb5"/><stop offset="1" stop-color="#2b2e4a"/></linearGradient></defs>' +
+      '<path d="M40 182 Q30 130 60 110 L140 110 Q172 130 160 182 Z" fill="url(#'+p+')" stroke="#15172a" stroke-width="3"/>' +
+      '<path d="M50 60 L64 14 L84 54 Z M150 60 L136 14 L116 54 Z" fill="url(#'+p+')" stroke="#15172a" stroke-width="3"/>' +
+      '<path d="M58 48 L65 26 L76 50 Z M142 48 L135 26 L124 50 Z" fill="#c45a7a"/>' +
+      '<path d="M44 70 Q60 40 100 40 Q140 40 156 70 L150 110 Q130 150 100 156 Q70 150 50 110 Z" fill="url(#'+p+')" stroke="#15172a" stroke-width="3"/>' +
+      '<path d="M70 108 Q100 96 130 108 Q124 140 100 148 Q76 140 70 108 Z" fill="#d7d9ea"/>' +
+      '<path d="M66 80 L90 90 L66 92 Z M134 80 L110 90 L134 92 Z" fill="#ff2d4d" style="filter:drop-shadow(0 0 5px #ff2d4d)"/>' +
+      '<ellipse cx="100" cy="112" rx="10" ry="7" fill="#111"/>' +
+      '<path d="M84 130 L90 142 L96 132 L100 142 L104 132 L110 142 L116 130" stroke="#fff" stroke-width="3" fill="none"/>' +
+      '<path d="M40 70 L20 60 M40 80 L18 84 M160 70 L180 60 M160 80 L182 84" stroke="#8a8fb5" stroke-width="3"/>';
+  } else if(key === 'golem'){
+    s += '<defs><linearGradient id="'+p+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8a98e"/><stop offset="1" stop-color="#5a4e3c"/></linearGradient></defs>' +
+      '<rect x="18" y="80" width="36" height="80" rx="8" fill="url(#'+p+')" stroke="#2e271c" stroke-width="3"/>' +
+      '<rect x="146" y="80" width="36" height="80" rx="8" fill="url(#'+p+')" stroke="#2e271c" stroke-width="3"/>' +
+      '<rect x="14" y="150" width="44" height="30" rx="8" fill="#6e604a" stroke="#2e271c" stroke-width="3"/>' +
+      '<rect x="142" y="150" width="44" height="30" rx="8" fill="#6e604a" stroke="#2e271c" stroke-width="3"/>' +
+      '<path d="M50 70 L150 70 L158 182 L42 182 Z" fill="url(#'+p+')" stroke="#2e271c" stroke-width="3"/>' +
+      '<path d="M70 100 L90 120 L80 140 M130 96 L114 118 L126 150" stroke="#2e271c" stroke-width="3" fill="none"/>' +
+      '<circle cx="100" cy="130" r="12" fill="#3df2ff" style="filter:drop-shadow(0 0 8px #3df2ff)"/>' +
+      '<rect x="68" y="20" width="64" height="54" rx="10" fill="url(#'+p+')" stroke="#2e271c" stroke-width="3"/>' +
+      '<rect x="78" y="40" width="16" height="8" fill="#3df2ff" style="filter:drop-shadow(0 0 6px #3df2ff)"/>' +
+      '<rect x="106" y="40" width="16" height="8" fill="#3df2ff" style="filter:drop-shadow(0 0 6px #3df2ff)"/>' +
+      '<path d="M84 60 L116 60" stroke="#2e271c" stroke-width="4"/>';
+  } else {
+    s += '<defs><linearGradient id="'+p+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#7a0c1e"/></linearGradient>' +
+      '<linearGradient id="'+p+'w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3122f"/><stop offset="1" stop-color="#3a0510"/></linearGradient></defs>' +
+      '<path d="M90 90 L10 30 L30 80 L4 84 L40 120 L20 132 L80 130 Z" fill="url(#'+p+'w)" stroke="#2a0008" stroke-width="2"/>' +
+      '<path d="M120 90 L196 34 L178 82 L198 88 L164 120 L184 132 L124 130 Z" fill="url(#'+p+'w)" stroke="#2a0008" stroke-width="2"/>' +
+      '<path d="M140 170 Q190 170 186 130" stroke="#7a0c1e" stroke-width="14" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="104" cy="146" rx="46" ry="40" fill="url(#'+p+')" stroke="#2a0008" stroke-width="3"/>' +
+      '<ellipse cx="104" cy="152" rx="26" ry="28" fill="#ffc46b"/>' +
+      '<path d="M84 140 L124 140 M84 152 L124 152 M86 164 L122 164" stroke="#d48a2a" stroke-width="2"/>' +
+      '<path d="M70 70 L60 30 L82 58 Z M130 70 L142 30 L120 58 Z" fill="#f3e2b8" stroke="#2a0008" stroke-width="2"/>' +
+      '<path d="M62 76 Q100 46 138 76 L134 104 Q118 122 100 122 Q82 122 66 104 Z" fill="url(#'+p+')" stroke="#2a0008" stroke-width="3"/>' +
+      '<path d="M74 84 L94 92 L76 96 Z M126 84 L106 92 L124 96 Z" fill="#ffe94d" style="filter:drop-shadow(0 0 6px #ffb300)"/>' +
+      '<circle cx="90" cy="112" r="3" fill="#2a0008"/><circle cx="110" cy="112" r="3" fill="#2a0008"/>' +
+      '<path d="M80 116 L86 124 L92 117 L100 125 L108 117 L114 124 L120 116" stroke="#fff" stroke-width="2.5" fill="none"/>' +
+      '<rect x="72" y="176" width="20" height="14" rx="4" fill="#7a0c1e"/><rect x="116" y="176" width="20" height="14" rx="4" fill="#7a0c1e"/>';
+  }
+  return s + '</svg>';
+}
+
+function slashSVG(color){
+  return '<svg class="slash" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 85 Q50 50 92 10" stroke="'+color+'" stroke-width="7" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px '+color+')"/><path d="M14 92 Q55 58 96 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+}
+
+function chestSVG(){
+  return '<svg class="chest wiggle" id="chest" viewBox="0 0 200 170" role="button" tabindex="0" aria-label="宝箱をあける">' +
+   '<g class="beam"><path d="M100 70 L30 -10 L170 -10 Z" fill="rgba(255,240,150,.55)"/><path d="M100 70 L70 -10 L130 -10 Z" fill="rgba(255,255,255,.6)"/></g>' +
+   '<rect x="30" y="72" width="140" height="84" rx="8" fill="#8a4b1f" stroke="#3a1a06" stroke-width="4"/>' +
+   '<rect x="30" y="72" width="140" height="14" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/>' +
+   '<rect x="44" y="72" width="14" height="84" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/>' +
+   '<rect x="142" y="72" width="14" height="84" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/>' +
+   '<rect x="88" y="90" width="24" height="28" rx="4" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/><circle cx="100" cy="102" r="4" fill="#3a1a06"/>' +
+   '<g class="lid"><path d="M30 74 Q30 24 100 24 Q170 24 170 74 Z" fill="#a85a26" stroke="#3a1a06" stroke-width="4"/>' +
+   '<path d="M44 74 Q44 34 58 28 L58 74 Z M156 74 Q156 34 142 28 L142 74 Z" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/>' +
+   '<rect x="88" y="58" width="24" height="18" rx="4" fill="#ffd86b" stroke="#3a1a06" stroke-width="3"/></g></svg>';
+}
+
+/* =========================================================
+   ユーティリティ
+   ========================================================= */
+function $(id){ return document.getElementById(id); }
+function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function randInt(a,b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(arr){ var a = arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pct(a,b){ return b > 0 ? Math.round(a / b * 100) : 0; }
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+var ANIM_CLS = ['attack','special','hurt','hit','defeated','idle','go'];
+function restartAnim(el, cls){ ANIM_CLS.forEach(function(c){ el.classList.remove(c); }); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function show(name){
+  ['title','character','battle','victory','records'].forEach(function(s){ $(s).classList.toggle('active', s === name); });
+  window.scrollTo(0,0);
+  if(name === 'title') renderTitle();
+  if(name === 'character') renderCharacter();
+  if(name === 'records') renderRecords();
+}
+
+/* =========================================================
+   ① タイトル
+   ========================================================= */
+function renderTitle(){
+  $('btnContinue').disabled = !save.started;
+  var info = save.started
+    ? 'セーブデータ：Lv' + save.level + '／冒険' + save.adventures + '回／正答率' + pct(save.correct, save.total) + '%'
+    : 'セーブデータはまだありません。「ゲームスタート」で冒険を始めよう！';
+  if(!HAS_LS) info += '（この環境ではデータを保存できません）';
+  $('titleSave').textContent = info;
+}
+
+/* =========================================================
+   ② キャラクター
+   ========================================================= */
+function renderCharacter(){
+  $('charHero').innerHTML = heroSVG(save.equipped);
+  $('charTitleName').textContent = rankTitle(save.level);
+  var w = WEAPONS[save.equipped];
+  $('cLv').textContent = 'Lv ' + save.level;
+  $('cHp').textContent = maxHp(save.level) + ' / ' + maxHp(save.level);
+  $('cAtk').innerHTML = totalAtk() + ' <span class="muted">（基本 ' + baseAtk(save.level) + ' ＋ 武器 ' + w.atk + '）</span>';
+  $('cExp').textContent = save.exp + ' / ' + needExp(save.level);
+  $('cNext').textContent = '次のレベルまで あと ' + (needExp(save.level) - save.exp) + ' EXP';
+  $('cWeapon').innerHTML = esc(w.name) + ' <span class="rar ' + w.rarity + '">' + w.rarity + '</span>';
+  setTimeout(function(){ $('cExpBar').style.width = pct(save.exp, needExp(save.level)) + '%'; }, 50);
+  $('btnReviewChar').disabled = save.wrong.length === 0;
+  $('btnReviewChar').textContent = '🔁 復習モード（' + save.wrong.length + '問）';
+  var html = '';
+  WEAPON_ORDER.forEach(function(id){
+    var wp = WEAPONS[id], owned = save.weapons.indexOf(id) >= 0, eq = save.equipped === id;
+    if(owned){
+      html += '<div class="wcard' + (eq ? ' equipped' : '') + '">' + (eq ? '<span class="tag">装備中</span>' : '') +
+        weaponSVG(id) + '<div class="rar ' + wp.rarity + '">' + wp.rarity + '</div><div class="wn">' + wp.name + '</div>' +
+        '<div class="wa">攻撃力 ＋' + wp.atk + '</div>' +
+        (eq ? '<button type="button" class="btn small gray" disabled style="margin-top:6px">装備中</button>'
+            : '<button type="button" class="btn small" data-equip="' + id + '" style="margin-top:6px">装備する</button>') + '</div>';
+    } else {
+      html += '<div class="wcard locked"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="66" font-size="52" text-anchor="middle" fill="#888">?</text></svg>' +
+        '<div class="rar ' + wp.rarity + '">' + wp.rarity + '</div><div class="wn">？？？</div><div class="muted" style="font-size:.8rem">宝箱から手に入る</div></div>';
+    }
+  });
+  $('weaponList').innerHTML = html;
+}
+function equip(id){
+  if(!WEAPONS[id] || save.weapons.indexOf(id) < 0) return;
+  save.equipped = id; persist();
+  toast(WEAPONS[id].name + ' を装備した！（攻撃力 ' + totalAtk() + '）');
+}
+
+/* =========================================================
+   ③ 戦闘
+   ========================================================= */
+var B = null;
+
+function hpMultiplier(n){ var m = 0; for(var i=1;i<=n;i++) m += (i % 3 === 0) ? 2.5 : 1; return m; }
+
+function startAdventure(mode){
+  var qs;
+  if(mode === 'review'){
+    if(save.wrong.length === 0){ toast('復習する問題はありません！'); return; }
+    qs = shuffle(save.wrong.map(function(id){ return QMAP[id]; }).filter(Boolean)).slice(0, 5);
+  } else {
+    // 各分野から1問ずつ、計5問（同じ問題は出さない）
+    qs = shuffle(CATEGORIES.map(function(c){
+      var pool = QUESTIONS.filter(function(q){ return q.cat === c; });
+      return pool[Math.floor(Math.random() * pool.length)];
+    }));
+  }
+  save.started = true;
+  var mon = MONSTERS[save.adventures % MONSTERS.length];
+  var atk = totalAtk();
+  var enemyHp = Math.max(1, Math.round(atk * hpMultiplier(qs.length) * 0.8));
+  B = {mode:mode, qs:qs, idx:0, atk:atk, mon:mon,
+       enemyMax:enemyHp, enemyHp:enemyHp, heroMax:maxHp(save.level), heroHp:maxHp(save.level),
+       combo:0, maxCombo:0, correct:0, hint:0, expQ:0, defeated:false, locked:false, results:[], answered:false};
+  $('arena').className = 'arena' + (mon.key === 'golem' || mon.key === 'dragon' ? ' dungeon' : '');
+  $('bStage').textContent = (mode === 'review' ? '復習ダンジョン' : 'STAGE ' + (save.adventures + 1));
+  $('heroAnim').innerHTML = heroSVG(save.equipped);
+  var ea = $('enemyAnim');
+  ea.className = 'enemy-anim idle';
+  ea.innerHTML = monsterSVG(mon.key) + slashSVG(WEAPONS[save.equipped].spc);
+  $('bEnemyName').textContent = (mode === 'review' ? '復習の' : '') + mon.name;
+  $('bHeroLv').textContent = save.level;
+  updateBars(true);
+  $('combo').classList.remove('show');
+  setMsg(mon.name + ' があらわれた！');
+  show('battle');
+  showQuestion();
+}
+
+function updateBars(instant){
+  var eb = $('bEnemyHp'), hb = $('bHeroHp');
+  if(instant){ eb.style.transition = 'none'; hb.style.transition = 'none'; }
+  eb.style.width = pct(B.enemyHp, B.enemyMax) + '%';
+  hb.style.width = pct(B.heroHp, B.heroMax) + '%';
+  $('bEnemyHpText').textContent = B.enemyHp + '/' + B.enemyMax;
+  $('bHeroHpText').textContent = B.heroHp + '/' + B.heroMax;
+  if(instant){ void eb.offsetWidth; eb.style.transition = ''; hb.style.transition = ''; }
+}
+function setMsg(t){ $('bMsg').textContent = t; }
+
+function showQuestion(){
+  var q = B.qs[B.idx];
+  B.hint = 0; B.locked = false; B.answered = false;
+  B.selected = null; B.sel = [];
+  $('bProgress').textContent = '第' + (B.idx + 1) + '問 / ' + B.qs.length;
+  $('qCat').textContent = q.cat;
+  $('qText').innerHTML = q.html;
+  if(q.type === 'order'){
+    var pool, tries = 0;
+    do { pool = shuffle(q.words); tries++; } while(tries < 20 && judge(q, pool.join(' ')).ok);
+    B.pool = pool;
+    $('inputHelp').textContent = '単語をタップして順番に並べよう。並べた単語をタップすると元に戻せます。';
+  } else {
+    B.opts = shuffle(q.opts);
+    $('inputHelp').textContent = '選択肢をタップしてから「解答する」を押そう（PCは1〜4キーでも選べます）。';
+  }
+  renderAnswerUI();
+  $('hints').innerHTML = '';
+  $('feedback').innerHTML = '';
+  updateHintBtn();
+  updateExpInfo();
+  setControls(true);
+}
+function renderAnswerUI(){
+  var q = B.qs[B.idx], html = '';
+  if(q.type === 'order'){
+    html = '<div class="jp">📝 ' + esc(q.jp) + '</div><div class="order-slot" aria-label="並べた単語">' +
+      (B.sel.length ? B.sel.map(function(pi, si){ return '<button type="button" class="chip-w" data-s="' + si + '">' + esc(B.pool[pi]) + '</button>'; }).join('')
+                    : '<span class="muted">ここに単語が並びます</span>') +
+      '<span class="suffix">' + esc(q.suffix) + '</span></div><div class="order-pool" aria-label="単語カード">' +
+      B.pool.map(function(w, pi){
+        var used = B.sel.indexOf(pi) >= 0;
+        return '<button type="button" class="chip-w' + (used ? ' used' : '') + '" data-p="' + pi + '"' + (used ? ' tabindex="-1" aria-hidden="true"' : '') + '>' + esc(w) + '</button>';
+      }).join('') +
+      '</div><button type="button" class="btn gray small" data-reset="1" style="margin-top:10px">↺ 並べ直す</button>';
+  } else {
+    html = '<div class="choices">' + B.opts.map(function(o, i){
+      return '<button type="button" class="choice' + (B.selected === i ? ' sel' : '') + '" data-i="' + i + '" aria-pressed="' + (B.selected === i) + '"><span class="cn">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  $('answerUI').innerHTML = html;
+  if(B.locked) setControls(false);
+}
+function getAnswer(){
+  var q = B.qs[B.idx];
+  if(q.type === 'order'){
+    if(B.sel.length < B.pool.length){ toast('すべての単語を並べてから解答しよう！'); return null; }
+    return B.sel.map(function(i){ return B.pool[i]; }).join(' ') + q.suffix;
+  }
+  if(B.selected === null){ toast('選択肢を1つ選んでね！'); return null; }
+  return B.opts[B.selected];
+}
+function markChoices(q){
+  if(q.type === 'order') return;
+  Array.prototype.forEach.call(document.querySelectorAll('#answerUI .choice'), function(b){
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    if(B.opts[i] === q.opts[0]) b.classList.add('correct');
+    else if(i === B.selected) b.classList.add('wrong');
+  });
+}
+function updateExpInfo(){
+  var g = EXP_BY_HINT[B.hint];
+  $('qExpInfo').textContent = '正解で +' + g + ' EXP' + (B.defeated ? '（ボーナス問題）' : '');
+}
+function updateHintBtn(){
+  var left = 3 - B.hint, btn = $('btnHint');
+  btn.disabled = left <= 0 || B.locked;
+  btn.textContent = left > 0 ? '💡 ヒント' + (B.hint + 1) + 'を見る（あと' + left + '回）' : '💡 ヒントはすべて表示中';
+}
+function showHint(){
+  if(!B || B.locked || B.hint >= 3) return;
+  var q = B.qs[B.idx];
+  var d = document.createElement('div');
+  d.className = 'hint';
+  d.innerHTML = '<b>ヒント' + (B.hint + 1) + '</b>　' + esc(q.hints[B.hint]);
+  $('hints').appendChild(d);
+  B.hint++;
+  updateHintBtn(); updateExpInfo();
+}
+function setControls(on){
+  Array.prototype.forEach.call(document.querySelectorAll('#answerUI button'), function(k){ k.disabled = !on; });
+  $('btnSubmit').disabled = !on;
+  if(B) updateHintBtn();
+}
+function isTouch(){ return window.matchMedia && window.matchMedia('(pointer:coarse)').matches; }
+
+function record(q, raw, ok){
+  save.total++;
+  if(ok) save.correct++;
+  if(!save.history[q.id]) save.history[q.id] = [];
+  save.history[q.id].push({t:Date.now(), ok:ok, a:String(raw).slice(0,40), h:B.hint});
+  if(save.history[q.id].length > 50) save.history[q.id] = save.history[q.id].slice(-50);
+  var wi = save.wrong.indexOf(q.id);
+  if(ok && wi >= 0) save.wrong.splice(wi, 1);
+  if(!ok && wi < 0) save.wrong.push(q.id);
+  persist();
+}
+
+async function submitAnswer(){
+  if(!B || B.locked || B.answered) return;
+  var raw = getAnswer();
+  if(raw === null) return;
+  B.locked = true; B.answered = true; setControls(false);
+  var q = B.qs[B.idx];
+  var res = judge(q, raw);
+  markChoices(q);
+  record(q, raw, res.ok);
+  var gained = 0;
+  if(res.ok){
+    B.correct++; B.combo++; B.maxCombo = Math.max(B.maxCombo, B.combo);
+    gained = EXP_BY_HINT[B.hint];
+    B.expQ += gained;
+    var special = B.combo % 3 === 0;
+    if(B.defeated){
+      setMsg('ボーナス問題 正解！ +' + gained + ' EXP');
+      showCombo();
+    } else {
+      var dmg = Math.round(B.atk * (special ? 2.5 : 1)) + randInt(0, Math.max(1, Math.floor(B.atk * 0.1)));
+      await heroAttack(special, dmg);
+    }
+  } else {
+    B.combo = 0; showCombo();
+    await enemyAttack();
+  }
+  B.results.push({id:q.id, ok:res.ok, hint:B.hint, exp:gained});
+  showFeedback(q, raw, res, gained);
+}
+
+function showCombo(){
+  var c = $('combo');
+  if(B.combo >= 2){
+    c.textContent = B.combo + ' COMBO!' + (B.combo % 3 === 2 ? '　次は必殺技！' : '');
+    restartAnim(c, 'show');
+  } else c.classList.remove('show');
+}
+
+function floatText(parent, text, cls){
+  var d = document.createElement('div');
+  d.className = 'dmg ' + (cls || '');
+  d.textContent = text;
+  parent.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 1200);
+}
+
+async function heroAttack(special, dmg){
+  var w = WEAPONS[save.equipped];
+  var hero = $('heroAnim'), enemy = $('enemyAnim');
+  showCombo();
+  if(special){
+    $('spOverlay').style.setProperty('--spc', w.spc);
+    $('spText').textContent = '必殺！' + w.sp;
+    restartAnim($('spOverlay'), 'go');
+    setMsg(B.combo + '問連続正解！必殺技が発動！');
+    await wait(500);
+    restartAnim(hero, 'special');
+    await wait(450);
+  } else {
+    setMsg('正解！勇者の攻撃！');
+    restartAnim(hero, 'attack');
+    await wait(230);
+  }
+  var sl = enemy.querySelector('.slash'); if(sl) restartAnim(sl, 'go');
+  enemy.classList.remove('idle');
+  restartAnim(enemy, 'hit');
+  floatText($('enemyBox'), (special ? '💥' : '') + dmg, special ? 'crit' : '');
+  B.enemyHp = Math.max(0, B.enemyHp - dmg);
+  updateBars(false);
+  setMsg((special ? w.sp + '！ ' : '') + B.mon.name + ' に ' + dmg + ' のダメージ！');
+  await wait(special ? 650 : 520);
+  if(B.enemyHp <= 0 && !B.defeated){
+    B.defeated = true;
+    restartAnim(enemy, 'defeated');
+    setMsg(B.mon.name + ' をたおした！');
+    await wait(1100);
+    if(B.idx < B.qs.length - 1) toast('モンスターをたおした！残りはボーナス問題（EXPだけもらえる）');
+  } else if(!B.defeated){
+    enemy.classList.remove('hit'); enemy.classList.add('idle');
+  }
+}
+
+async function enemyAttack(){
+  var hero = $('heroAnim'), enemy = $('enemyAnim');
+  if(B.defeated){ setMsg('ざんねん…ボーナス問題は不正解'); await wait(300); return; }
+  setMsg('不正解… ' + B.mon.name + ' の反撃！');
+  enemy.classList.remove('idle');
+  restartAnim(enemy, 'attack');
+  await wait(260);
+  restartAnim(hero, 'hurt');
+  var dmg = Math.round(B.heroMax * 0.15) + randInt(0, 4);
+  var before = B.heroHp;
+  B.heroHp = Math.max(1, B.heroHp - dmg);
+  floatText($('heroBox'), '-' + (before - B.heroHp), 'hurt');
+  updateBars(false);
+  await wait(550);
+  setMsg(B.heroHp === 1 ? '勇者はなんとか ふみとどまった！' : '勇者は ' + (before - B.heroHp) + ' のダメージを受けた');
+  enemy.classList.remove('attack'); enemy.classList.add('idle');
+}
+
+function showFeedback(q, raw, res, gained){
+  var last = B.idx >= B.qs.length - 1;
+  var html = '<div class="feedback ' + (res.ok ? 'ok' : 'ng') + '">' +
+    '<div class="fb-title">' + (res.ok ? '⭕ 正解！' : '❌ ざんねん…') + '</div>' +
+    '<div>あなたの答え：<b>' + esc(raw) + '</b>　／　正解：<b>' + esc(q.answerText) + '</b></div>' +
+    (res.ok ? '<div style="color:var(--gold);font-weight:800">+' + gained + ' EXP' + (B.hint > 0 ? '（ヒント' + B.hint + '回使用）' : '（ヒントなしボーナス！）') + '</div>' : '') +
+    (res.note ? '<div style="color:#ffd86b;font-weight:700;margin-top:4px">💬 ' + esc(res.note) + '</div>' : '') +
+    '<div class="explain"><div style="font-weight:800;color:#7df9ff">📘 くわしい解説</div>' +
+      q.explain.map(function(l){ return '<div>' + l + '</div>'; }).join('') + '</div>' +
+    (canSpeak() ? '<button type="button" class="btn blue small" id="btnSpeak" style="margin-bottom:10px">🔊 正しい英文を聞く</button>' : '') +
+    '<button type="button" class="btn" id="btnNextQ" style="width:100%">' + (last ? '🏁 結果を見る' : '▶ 次の問題へ') + '</button></div>';
+  $('feedback').innerHTML = html;
+  $('btnNextQ').addEventListener('click', nextQuestion);
+  var sp = $('btnSpeak'); if(sp) sp.addEventListener('click', function(){ speak(q.say); });
+  setTimeout(function(){ var b = $('btnNextQ'); if(b){ b.scrollIntoView({behavior:'smooth', block:'center'}); if(!isTouch()) b.focus(); } }, 80);
+}
+
+function nextQuestion(){
+  if(!B) return;
+  if(B.idx >= B.qs.length - 1){ finishAdventure(); return; }
+  B.idx++;
+  showQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* =========================================================
+   ④ 勝利 / 結果
+   ========================================================= */
+function rollWeapon(){
+  var total = DROP_TABLE.reduce(function(s,d){ return s + d[1]; }, 0);
+  var r = Math.random() * total;
+  for(var i=0;i<DROP_TABLE.length;i++){ r -= DROP_TABLE[i][1]; if(r < 0) return DROP_TABLE[i][0]; }
+  return DROP_TABLE[0][0];
+}
+
+function finishAdventure(){
+  var b = B; if(!b) return;
+  var defeated = b.defeated;
+  var treasure = null, dup = 0;
+  if(defeated){
+    var wid = rollWeapon();
+    var isNew = save.weapons.indexOf(wid) < 0;
+    if(isNew) save.weapons.push(wid); else dup = DUP_WEAPON_BONUS;
+    treasure = {id:wid, isNew:isNew};
+    save.wins++;
+  }
+  if(b.mode !== 'review') save.adventures++;
+  var bonus = defeated ? DEFEAT_BONUS : 0;
+  var gained = b.expQ + bonus + dup;
+  var lvBefore = save.level;
+  var ups = addExp(gained);
+  persist();
+  B = null;
+
+  $('vTitle').textContent = defeated ? 'VICTORY!' : 'QUEST CLEAR';
+  $('vTitle').className = 'vic-title' + (defeated ? '' : ' retreat');
+  restartAnim($('vTitle'), 'vic-title');
+  $('vSub').textContent = defeated
+    ? b.mon.name + ' をたおした！' + (b.mode === 'review' ? '（復習モード）' : '')
+    : b.mon.name + ' はにげていった…　次は全問正解でたおそう！';
+  $('vCorrect').textContent = b.correct + ' / ' + b.qs.length;
+  $('vRate').textContent = pct(b.correct, b.qs.length) + '%';
+  $('vExp').textContent = '+' + gained;
+  var lines = ['正解ボーナス：+' + b.expQ + ' EXP（' + b.correct + '問正解）'];
+  if(bonus) lines.push('モンスター討伐ボーナス：+' + bonus + ' EXP');
+  if(dup) lines.push('武器が重複したので経験値に変換：+' + dup + ' EXP');
+  lines.push('最大コンボ：' + b.maxCombo);
+  $('vExpDetail').innerHTML = lines.map(function(l){ return '<div>' + esc(l) + '</div>'; }).join('');
+  $('vLv').textContent = 'Lv ' + save.level + (ups ? '（' + ups + 'レベルアップ！）' : '');
+  $('vNext').textContent = '経験値 ' + save.exp + ' / ' + needExp(save.level) + '　次のレベルまで あと ' + (needExp(save.level) - save.exp);
+  $('vExpBar').style.width = '0%';
+  setTimeout(function(){ $('vExpBar').style.width = pct(save.exp, needExp(save.level)) + '%'; }, 300);
+
+  var ca = $('chestArea');
+  if(treasure){
+    ca.innerHTML = '<div style="font-weight:800;margin-bottom:6px" class="blink">宝箱が出現した！タップして開けよう！</div>' + chestSVG() + '<div class="reward" id="reward"></div>';
+    var opened = false;
+    var openChest = function(){
+      if(opened) return; opened = true;
+      var c = $('chest'); c.classList.remove('wiggle'); c.classList.add('open');
+      setTimeout(function(){
+        var w = WEAPONS[treasure.id];
+        var rw = $('reward');
+        rw.innerHTML = weaponSVG(treasure.id) +
+          '<div class="rar ' + w.rarity + '" style="font-size:1rem">' + w.rarity + '</div>' +
+          '<div style="font-size:1.4rem;font-weight:900">' + w.name + '</div>' +
+          '<div style="color:var(--gold);font-weight:800">攻撃力 ＋' + w.atk + '</div>' +
+          '<div class="muted">' + w.desc + '</div>' +
+          (treasure.isNew
+            ? '<div style="font-weight:800;margin:6px 0">🎉 新しい武器を手に入れた！</div>' +
+              (save.equipped === treasure.id ? '' : '<button type="button" class="btn small" id="btnEquipNew">この武器を装備する</button>')
+            : '<div style="font-weight:800;margin:6px 0">すでに持っている武器だった！経験値 +' + DUP_WEAPON_BONUS + ' に変換したよ</div>');
+        rw.classList.add('show');
+        var be = $('btnEquipNew');
+        if(be) be.addEventListener('click', function(){ equip(treasure.id); be.disabled = true; be.textContent = '装備しました！'; });
+      }, 550);
+    };
+    $('chest').addEventListener('click', openChest);
+    $('chest').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openChest(); } });
+  } else {
+    ca.innerHTML = '<div class="muted" style="padding-top:20px">モンスターをたおすと宝箱が出現するよ。<br>3問連続正解の必殺技がカギ！</div>';
+  }
+  $('btnNext').textContent = save.wrong.length > 0 && b.mode === 'review' ? '🔁 もう一度復習する' : '⚔ 次の冒険へ進む';
+  $('btnNext').dataset.mode = (b.mode === 'review' && save.wrong.length > 0) ? 'review' : 'normal';
+  show('victory');
+  if(ups > 0) setTimeout(function(){ levelUpFx(lvBefore, save.level); }, 700);
+}
+
+function levelUpFx(from, to){
+  var d = to - from;
+  $('lvDetail').innerHTML = 'Lv ' + from + ' → <span style="color:#fff35c">Lv ' + to + '</span><br>' +
+    '攻撃力 ＋' + (d * 3) + '　／　最大HP ＋' + (d * 10) + '<br><span style="font-size:.9em">' + rankTitle(to) + '</span>';
+  var lu = $('levelup'); lu.classList.add('show');
+  clearTimeout(lu._t); lu._t = setTimeout(function(){ lu.classList.remove('show'); }, 3500);
+}
+
+/* =========================================================
+   ⑤ 学習記録
+   ========================================================= */
+function renderRecords(){
+  $('rTotal').textContent = save.total;
+  $('rCorrect').textContent = save.correct;
+  $('rRate').textContent = pct(save.correct, save.total) + '%';
+  $('rAdv').textContent = save.adventures + ' / ' + save.wins;
+  var stats = {};
+  CATEGORIES.forEach(function(c){ stats[c] = {t:0, o:0}; });
+  QUESTIONS.forEach(function(q){
+    (save.history[q.id] || []).forEach(function(h){ stats[q.cat].t++; if(h.ok) stats[q.cat].o++; });
+  });
+  var weakest = null, weakRate = 101;
+  CATEGORIES.forEach(function(c){
+    var s = stats[c]; if(s.t === 0) return;
+    var r = pct(s.o, s.t);
+    if(r < 100 && r < weakRate){ weakRate = r; weakest = c; }
+  });
+  $('rWeak').innerHTML = save.total === 0 ? '<span class="muted">まだ記録がありません。冒険に出て問題に挑戦しよう！</span>'
+    : (weakest ? '苦手分野：<span class="weak-badge">' + esc(weakest) + '（正答率' + weakRate + '%）</span>　<span class="muted">復習モードで克服しよう！</span>'
+               : '<span style="color:var(--ok);font-weight:800">苦手分野なし！すべての分野で全問正解中です 🎉</span>');
+  $('rCats').innerHTML = CATEGORIES.map(function(c){
+    var s = stats[c], r = pct(s.o, s.t);
+    return '<div class="cat-row' + (c === weakest ? ' weak' : '') + '"><span>' + esc(c) + '</span><div class="bar"><i style="width:' + (s.t ? r : 0) + '%"></i></div>' +
+      '<span>' + (s.t ? r + '%' : '—') + ' <span class="muted">(' + s.o + '/' + s.t + ')</span></span></div>';
+  }).join('');
+  var items = QUESTIONS.filter(function(q){ return (save.history[q.id] || []).some(function(h){ return !h.ok; }); });
+  if(items.length === 0){
+    $('rWrong').innerHTML = '<div class="muted">間違えた問題はまだありません。</div>';
+  } else {
+    $('rWrong').innerHTML = items.map(function(q){
+      var hist = save.history[q.id];
+      var wrongs = hist.filter(function(h){ return !h.ok; });
+      var lastWrong = wrongs[wrongs.length - 1];
+      var pending = save.wrong.indexOf(q.id) >= 0;
+      var d = new Date(lastWrong.t);
+      return '<div class="wrong-item"><div><b>' + esc(q.cat) + '</b><span class="st ' + (pending ? 'todo' : 'done') + '">' + (pending ? '復習待ち' : '克服済み') + '</span></div>' +
+        '<div style="margin:4px 0">' + esc(q.plain) + '</div>' +
+        '<div class="muted">最後の誤答：「' + esc(lastWrong.a) + '」（' + (d.getMonth()+1) + '/' + d.getDate() + '）　正解：' + esc(q.answerText) +
+        '　／　解答' + hist.length + '回・ミス' + wrongs.length + '回</div>' +
+        '<details><summary>解説を見る</summary><div class="explain">' + q.explain.map(function(l){ return '<div>' + l + '</div>'; }).join('') + '</div></details></div>';
+    }).join('');
+  }
+  $('btnReviewRec').disabled = save.wrong.length === 0;
+  $('btnReviewRec').textContent = '🔁 間違えた問題だけ復習する（' + save.wrong.length + '問）';
+}
+
+/* =========================================================
+   解答UI・読み上げ & イベント
+   ========================================================= */
+function canSpeak(){ return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; }
+function speak(t){
+  if(!canSpeak()) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = 'en-US'; u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast('この端末では読み上げを利用できません'); }
+}
+function setupAnswerUI(){
+  $('answerUI').addEventListener('click', function(e){
+    var t = e.target.closest('button');
+    if(!t || t.disabled || !B || B.locked) return;
+    if(t.hasAttribute('data-i')){ B.selected = parseInt(t.getAttribute('data-i'), 10); renderAnswerUI(); return; }
+    if(t.hasAttribute('data-p')){ var p = parseInt(t.getAttribute('data-p'), 10); if(B.sel.indexOf(p) < 0) B.sel.push(p); renderAnswerUI(); return; }
+    if(t.hasAttribute('data-s')){ B.sel.splice(parseInt(t.getAttribute('data-s'), 10), 1); renderAnswerUI(); return; }
+    if(t.hasAttribute('data-reset')){ B.sel = []; renderAnswerUI(); }
+  });
+  $('btnSubmit').addEventListener('click', submitAnswer);
+  document.addEventListener('keydown', function(e){
+    if(!$('battle').classList.contains('active') || !B || B.locked || B.answered) return;
+    var q = B.qs[B.idx];
+    if(q.type !== 'order' && /^[1-4]$/.test(e.key)){ B.selected = parseInt(e.key, 10) - 1; renderAnswerUI(); }
+    else if(e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')){ e.preventDefault(); submitAnswer(); }
+    else if(e.key === 'Backspace' && q.type === 'order' && B.sel.length){ e.preventDefault(); B.sel.pop(); renderAnswerUI(); }
+  });
+}
+
+function init(){
+  setupAnswerUI();
+  $('btnHint').addEventListener('click', showHint);
+  $('btnStart').addEventListener('click', function(){
+    if(save.started && !confirm('最初から始めると、今までのセーブデータ（レベル・武器・学習記録）が消えます。よろしいですか？')) return;
+    save = defaults(); save.started = true; persist();
+    toast('新しい冒険が始まった！');
+    show('character');
+  });
+  $('btnContinue').addEventListener('click', function(){ if(save.started) show('character'); });
+  $('btnRecordsTitle').addEventListener('click', function(){ show('records'); });
+  $('btnAdventure').addEventListener('click', function(){ startAdventure('normal'); });
+  $('btnReviewChar').addEventListener('click', function(){ startAdventure('review'); });
+  $('btnRecordsChar').addEventListener('click', function(){ show('records'); });
+  $('btnTitleChar').addEventListener('click', function(){ show('title'); });
+  $('weaponList').addEventListener('click', function(e){
+    var t = e.target.closest('[data-equip]'); if(!t) return;
+    equip(t.getAttribute('data-equip')); renderCharacter();
+  });
+  $('btnQuit').addEventListener('click', function(){
+    if(B && B.locked && !B.answered) return;
+    if(confirm('冒険を中断しますか？（ここまでの解答記録は保存されますが、この冒険の経験値はもらえません）')){ B = null; show('character'); }
+  });
+  $('btnNext').addEventListener('click', function(){ startAdventure(this.dataset.mode === 'review' ? 'review' : 'normal'); });
+  $('btnCharV').addEventListener('click', function(){ show('character'); });
+  $('btnRecordsV').addEventListener('click', function(){ show('records'); });
+  $('btnReviewRec').addEventListener('click', function(){ startAdventure('review'); });
+  $('btnCharR').addEventListener('click', function(){ if(!save.started){ save.started = true; persist(); } show('character'); });
+  $('btnTitleR').addEventListener('click', function(){ show('title'); });
+  $('btnReset').addEventListener('click', function(){
+    if(confirm('すべてのセーブデータと学習記録を消去します。本当によろしいですか？')){
+      save = defaults();
+      if(HAS_LS){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+      toast('データを消去しました'); show('title');
+    }
+  });
+  $('levelup').addEventListener('click', function(){ this.classList.remove('show'); });
+  renderTitle();
+}
+
+// テスト用に判定関数を公開（ゲーム動作には影響なし）
+window.MQ = {judge:judge, QUESTIONS:QUESTIONS, cur:function(){ return B ? {q:B.qs[B.idx], opts:B.opts, pool:B.pool, sel:B.sel} : null; }, addExp:addExp, needExp:needExp,
+             getSave:function(){ return save; }, hpMultiplier:hpMultiplier};
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
