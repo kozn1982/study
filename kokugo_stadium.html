@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>国語スタジアム ⚾ KOKUGO STADIUM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;background:radial-gradient(ellipse at top,#1d3b6e 0%,#0b1630 60%,#060c1c 100%);color:#fff;min-height:100vh}
+#app{max-width:540px;margin:0 auto;padding:10px 12px 30px}
+.board{background:#111;border:3px solid #3a3a3a;border-radius:10px;padding:8px 10px;font-family:"Courier New",monospace;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.board .row{display:flex;justify-content:space-between;align-items:center}
+.team{font-size:14px;color:#ffd54a;font-weight:bold}
+.runs{font-size:26px;color:#ffeb3b;font-weight:bold;text-shadow:0 0 8px #ff9800;min-width:34px;text-align:right}
+.meta{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:#9fe;align-items:center}
+.outs span{display:inline-block;width:12px;height:12px;border-radius:50%;background:#333;margin-left:4px;border:1px solid #555}
+.outs span.on{background:#f44336;box-shadow:0 0 6px #f44336}
+.card{background:#fdfaf2;color:#222;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.cat{display:inline-block;background:#1d3b6e;color:#fff;font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.prompt{font-size:14px;color:#555;margin-bottom:10px;line-height:1.6}
+.qtext{font-size:21px;line-height:2.1;margin-bottom:14px;font-weight:bold;letter-spacing:.03em}
+.u{border-bottom:3px solid #d32f2f;padding:0 2px}
+.wavy{text-decoration:underline wavy #d32f2f;text-underline-offset:6px;text-decoration-thickness:2px}
+.box{display:inline-block;min-width:2.2em;border:2px solid #333;text-align:center;margin:0 3px;line-height:1.4;background:#fff}
+.seg{display:inline-block;position:relative;margin:10px 5px 0 0}
+.lb{position:absolute;top:-16px;left:0;font-size:12px;color:#1d3b6e;font-weight:bold}
+.mean{font-size:15px;color:#444;font-weight:normal}
+.choices{display:grid;gap:9px}
+.choices button{font-size:19px;padding:13px;border-radius:10px;border:2px solid #c9c2ad;background:#fff;color:#222;cursor:pointer;font-family:inherit;font-weight:bold;transition:transform .08s}
+.choices button:active{transform:scale(.97)}
+.choices button.ok{background:#e3f6e5;border-color:#2e7d32;color:#1b5e20}
+.choices button.ng{background:#fde4e4;border-color:#c62828;color:#b71c1c}
+.choices button:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:15px;line-height:1.7;display:none}
+.fb.ok{background:#e8f5e9;border-left:6px solid #2e7d32;display:block}
+.fb.ng{background:#ffebee;border-left:6px solid #c62828;display:block}
+.fb b{font-size:17px}
+.btn{display:block;width:100%;margin-top:12px;padding:15px;font-size:19px;font-weight:bold;border:none;border-radius:12px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(#ff7043,#e64a19);box-shadow:0 4px 0 #a33a12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a33a12}
+.btn.blue{background:linear-gradient(#42a5f5,#1565c0);box-shadow:0 4px 0 #0d3c7a}
+.btn.gray{background:linear-gradient(#90a4ae,#546e7a);box-shadow:0 4px 0 #37474f}
+.power{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cfe}
+.power .balls span{font-size:20px;opacity:.25;filter:grayscale(1)}
+.power .balls span.on{opacity:1;filter:none}
+.power .balls span.miss{opacity:.9;filter:none}
+.fieldwrap{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+svg{display:block;width:100%;height:auto;background:#0e3b1c}
+.banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:44px;font-weight:900;letter-spacing:.05em;opacity:0;transform:scale(.4);transition:all .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 4px 10px rgba(0,0,0,.7)}
+.banner.show{opacity:1;transform:scale(1)}
+.banner small{display:block;font-size:18px;-webkit-text-stroke:0;color:#fff;margin-top:4px}
+.meter{position:relative;height:22px;background:#263238;border-radius:11px;margin-top:10px;overflow:hidden;border:2px solid #455a64}
+.zone-good{position:absolute;top:0;bottom:0;left:66%;width:29%;background:rgba(255,235,59,.35)}
+.zone-best{position:absolute;top:0;bottom:0;left:77%;width:11%;background:rgba(255,87,34,.75)}
+.needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;left:0;box-shadow:0 0 6px #fff}
+.swing{font-size:26px;padding:20px;background:linear-gradient(#ffca28,#f57f17);box-shadow:0 5px 0 #8d4a00;color:#3a1d00}
+.swing:active{box-shadow:0 1px 0 #8d4a00}
+.hint{font-size:13px;color:#bcd;text-align:center;margin-top:6px}
+.title{text-align:center;padding:24px 6px 10px}
+.title h1{font-size:40px;line-height:1.1;color:#ffeb3b;text-shadow:0 0 14px #ff9800,0 3px 0 #b33}
+.title p{margin-top:10px;color:#cde;line-height:1.7;font-size:15px}
+.rules{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.8;color:#e0ecff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#cde}
+.stats b{display:block;font-size:22px;color:#ffeb3b}
+input{width:100%;padding:12px;font-size:18px;border-radius:10px;border:2px solid #456;margin-top:12px;font-family:inherit;text-align:center}
+.log{margin-top:10px;font-size:13px;color:#cde;line-height:1.7;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 12px;max-height:120px;overflow:auto}
+.confetti{position:absolute;top:-10px;width:8px;height:14px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(420px) rotate(720deg);opacity:.2}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none!important}
+.result-big{font-size:48px;font-weight:900;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+/* ========== 問題データ（オリジナル問題） ========== */
+const RAW=[
+// 漢字の読み
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"夏休みは祖父の家で<span class='u'>留守番</span>をした。",ch:["るすばん","りゅうしゅばん","るしゅばん","とめもりばん"],e:"「留守（るす）」＋「番（ばん）」で「るすばん」。「留」を「る」と読む特別な読み方だよ。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"逆転ホームランに観客が<span class='u'>興奮</span>した。",ch:["こうふん","きょうふん","こうぶん","こうふく"],e:"「興」は「こう」とも「きょう」とも読むけど、「興奮」は「こうふん」。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"チームの<span class='u'>規則</span>を守る。",ch:["きそく","きぞく","ぎそく","きそぐ"],e:"「規則（きそく）」＝決まりのこと。にごらないよ。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"全国大会に出場するという<span class='u'>貴重</span>な体験をした。",ch:["きちょう","きじゅう","ききょう","とうちょう"],e:"「貴重（きちょう）」＝とても大切なこと。「重」は「ちょう」と読む。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"駅とグラウンドを自転車で<span class='u'>往復</span>する。",ch:["おうふく","おうぶく","じゅうふく","おうふう"],e:"「往（おう）」＝行く、「復（ふく）」＝もどる。行って帰ることを「往復」という。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"体力の<span class='u'>限界</span>まで走り続けた。",ch:["げんかい","げんがい","けんかい","かぎかい"],e:"「限界（げんかい）」＝これ以上はむりというさかい目。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"キャッチャーの見事な<span class='u'>頭脳</span>プレー。",ch:["ずのう","とうのう","ずの","あたまのう"],e:"「頭」は「ず」とも読む。「頭脳（ずのう）」＝頭のはたらき。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"<span class='u'>険</span>しい坂道を一歩ずつ登る。",ch:["けわ","きび","あや","はげ"],e:"「険しい（けわしい）」＝道がきゅうで進みにくいようす。"},
+{c:"漢字の読み",p:"――線の漢字の読みを選ぼう。",h:"練習を<span class='u'>怠</span>らない選手がレギュラーになる。",ch:["おこた","なま","さぼ","おこ"],e:"「怠る（おこたる）」＝なまける。「怠ける（なまける）」と読むときは送りがなが「ける」になるよ。"},
+// 漢字の書き
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"試合の<span class='u'>けっか</span>を監督に報告する。",ch:["結果","決果","結価","血果"],e:"「結果」＝最後にどうなったか。「決」ではなく「結（むすぶ）」だよ。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"毎朝バッティングの<span class='u'>れんしゅう</span>をする。",ch:["練習","連習","錬習","練集"],e:"「練習」の「練」は糸へん。「連（つらなる）」とまちがえやすいので注意！"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"<span class='u'>ねったい</span>のジャングルのような暑さ。",ch:["熱帯","熱体","暑帯","熱代"],e:"「熱帯」＝赤道に近い暑い地域。「帯（おび）」を使うよ。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"スタンドから大きな<span class='u'>かんせい</span>が上がった。",ch:["歓声","完成","感声","観声"],e:"喜んで上げる声は「歓声」。「完成」はできあがることで意味がちがうよ。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"早起きを<span class='u'>しゅうかん</span>にする。",ch:["習慣","週間","習間","修慣"],e:"いつもくり返すことは「習慣」。「週間」は七日間のこと。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"<span class='u'>やさしい</span>問題から先に解く。",ch:["易しい","優しい","安しい","易い"],e:"かんたんという意味なら「易しい」。思いやりがある意味なら「優しい」。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"冬の間に体を<span class='u'>きたえる</span>。",ch:["鍛える","鍛る","練える","強える"],e:"「鍛える（きたえる）」は金へん。送りがなは「える」。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"これまでの打ち方を<span class='u'>あらためる</span>。",ch:["改める","改らためる","新める","革める"],e:"「改める（あらためる）」＝新しくする、直す。送りがなは「める」。"},
+{c:"漢字の書き",p:"――線のひらがなを漢字にしたものを選ぼう。",h:"<span class='u'>つめたい</span>麦茶を一気に飲む。",ch:["冷たい","冷い","冷めたい","寒たい"],e:"「冷たい」の送りがなは「たい」。"},
+// 慣用句
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"兄は<span class='box'>？</span>がかたいから安心だ。<br><span class='mean'>（ひみつをよそで話さない）</span>",ch:["口","耳","目","手"],e:"「口がかたい」＝ひみつを守る。反対は「口が軽い」。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"その話は<span class='box'>？</span>にたこができるほど聞いた。<br><span class='mean'>（何度も聞かされてうんざりする）</span>",ch:["耳","口","鼻","目"],e:"「耳にたこができる」＝同じことを何度も聞かされる。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"弟が試合で活やくして、ぼくも<span class='box'>？</span>が高い。<br><span class='mean'>（ほこらしい）</span>",ch:["鼻","頭","首","目"],e:"「鼻が高い」＝自まんに思う、ほこらしい。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"いそがしくて庭の手入れまで<span class='box'>？</span>が回らない。<br><span class='mean'>（世話や注意がゆきとどかない）</span>",ch:["手","目","足","首"],e:"「手が回らない」＝そこまでやる余ゆうがない。「目が回る」はとてもいそがしいようす。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"決勝で負けて、選手たちは<span class='box'>？</span>を落とした。<br><span class='mean'>（がっかりする）</span>",ch:["肩","腰","首","顔"],e:"「肩を落とす」＝がっかりして元気をなくす。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"いつも助けてくれるコーチには<span class='box'>？</span>が上がらない。<br><span class='mean'>（対等にふるまえない）</span>",ch:["頭","顔","手","腕"],e:"「頭が上がらない」＝相手に世話になっていて、えらそうにできない。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"ピッチャーの変化球に、みんなが<span class='box'>？</span>を巻いた。<br><span class='mean'>（ひどく感心する）</span>",ch:["舌","目","首","腕"],e:"「舌を巻く」＝あまりのすごさにおどろき感心する。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"一日中歩いて<span class='box'>？</span>が棒になった。<br><span class='mean'>（歩きすぎてとてもつかれる）</span>",ch:["足","腰","腕","肩"],e:"「足が棒になる」＝歩きつかれて足がこわばる。"},
+{c:"慣用句",p:"（　）の意味になるように、□に入る体の一部を選ぼう。",h:"彼はバッティングの<span class='box'>？</span>を上げた。<br><span class='mean'>（上手になる）</span>",ch:["腕","手","足","頭"],e:"「腕を上げる」＝技術が上達する。"},
+// 送りがな
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"「<b>かならず</b>」勝つぞ！",ch:["必ず","必らず","必ならず"],e:"「必ず（かならず）」。送りがなは「ず」だけ。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"「<b>あたらしい</b>」グローブ",ch:["新しい","新らしい","新たらしい"],e:"「新しい」。「新らしい」はよくあるまちがい！"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"「<b>みじかい</b>」バットを持つ",ch:["短い","短かい","短じかい"],e:"「短い（みじかい）」。送りがなは「い」だけ。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"ヒットの数が「<b>すくない</b>」",ch:["少ない","少い","少くない"],e:"「少ない（すくない）」。「少い」だと「すくい」と読めてしまうね。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"ボールが顔に当たりそうで「<b>あぶない</b>」",ch:["危ない","危い","危なない"],e:"「危ない（あぶない）」。送りがなは「ない」。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"サインを「<b>たしかめる</b>」",ch:["確かめる","確める","確しかめる"],e:"「確かめる」。「確か（たしか）」に「める」がつく形。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"「<b>うつくしい</b>」夕焼け",ch:["美しい","美くしい","美つくしい"],e:"「美しい（うつくしい）」。送りがなは「しい」。"},
+{c:"送りがな",p:"送りがなが正しいものを選ぼう。",h:"エラーを守備で「<b>おぎなう</b>」",ch:["補う","補なう","補ぎなう"],e:"「補う（おぎなう）」。送りがなは「う」だけ。"},
+// 主語（文節）
+{c:"主語",p:"〰線の部分に対する主語を記号で選ぼう。",s:[["昨日","ア"],["ぼくの","イ"],["兄が","ウ"],["公園で","エ"],["走った。","",1]],a:"ウ",e:"「走った」のは「だれが」？→「兄が」。「ぼくの」は「兄」をくわしくしているだけ。"},
+{c:"主語",p:"〰線の部分に対する主語を記号で選ぼう。",s:[["白い","ア"],["ボールが","イ"],["青空に","ウ"],["高く","エ"],["上がった。","",1]],a:"イ",e:"「上がった」のは「何が」？→「ボールが」。"},
+{c:"主語",p:"〰線の部分に対する主語を記号で選ぼう。",s:[["グラウンドで","ア"],["弟も","イ"],["元気に","ウ"],["毎日","エ"],["練習した。","",1]],a:"イ",e:"主語は「が」だけでなく「も」「は」がつくこともある。練習したのは「弟も」。"},
+{c:"主語",p:"〰線の部分に対する主語を記号で選ぼう。",s:[["ほんとうに","ア"],["とても","イ"],["きれいだ、","",1],["西の","ウ"],["空は。","エ"]],a:"エ",e:"順番が入れかわった文（倒置）だよ。「空は」→「きれいだ」とつながる。"},
+{c:"主語",p:"〰線の部分に対する主語を記号で選ぼう。",s:[["ぼくは","ア"],["監督が","イ"],["言った","",1],["言葉を","ウ"],["思い出した。","エ"]],a:"イ",e:"「言った」のは監督。「ぼくは」は「思い出した」の主語なので注意！"},
+// 修飾（かかりうけ）
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["大きな","",1],["声で","ア"],["選手が","イ"],["名前を","ウ"],["呼んだ。","エ"]],a:"ア",e:"「大きな」→「声で」。「大きな選手」ではなく「大きな声」だね。"},
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["ゆっくり","",1],["白い","ア"],["雲が","イ"],["空を","ウ"],["流れる。","エ"]],a:"エ",e:"「ゆっくり」→「流れる」。どのように流れる？と考えよう。"},
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["たぶん","",1],["明日の","ア"],["天気は","イ"],["晴れるだろう。","ウ"]],a:"ウ",e:"「たぶん」は「〜だろう」とセットで使うことば。"},
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["兄は","ア"],["新しい","",1],["野球の","イ"],["グローブを","ウ"],["買った。","エ"]],a:"ウ",e:"新しいのは「野球」ではなく「グローブ」。"},
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["決して","",1],["ぼくは","ア"],["最後まで","イ"],["あきらめない。","ウ"]],a:"ウ",e:"「決して」は「〜ない」とセットで使う。"},
+{c:"かかりうけ",p:"〰線のことばは、どのことばにかかるかな？",s:[["父が","",1],["作った","ア"],["カレーは","イ"],["とても","ウ"],["おいしい。","エ"]],a:"ア",e:"作ったのはだれ？→「父が」→「作った」とつながる。"}
+];
+function build(r){
+  if(r.s){
+    let html="",choices=[],ans=0;
+    r.s.forEach(([t,l,w])=>{
+      html+=`<span class="seg">${l?`<span class="lb">${l}</span>`:""}<span class="${w?"wavy":""}">${t}</span></span>`;
+      if(l){ if(l===r.a) ans=choices.length; choices.push(l+"　"+t.replace(/[。、]/g,"")); }
+    });
+    return {c:r.c,p:r.p,h:html,ch:choices,ans,e:r.e};
+  }
+  const correct=r.ch[0];const ch=shuffle(r.ch.slice());
+  return {c:r.c,p:r.p,h:r.h,ch,ans:ch.indexOf(correct),e:r.e};
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ========== 保存データ ========== */
+const KEY="kokugoStadium_v1";
+let save={name:"",games:0,wins:0,hits:0,hr:0,correct:0,answered:0,best:0};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+
+/* ========== サウンド ========== */
+let ac=null;
+function tone(f,d,type,v,slide){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+const SE={ok(){tone(880,.12,"square",.08);setTimeout(()=>tone(1320,.18,"square",.08),110);},ng(){tone(220,.3,"sawtooth",.08,110);},hit(){tone(1800,.08,"square",.2);tone(900,.25,"triangle",.2,400);},miss(){tone(300,.25,"sine",.12,120);},cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,"square",.08),i*120));}};
+
+/* ========== ゲーム状態 ========== */
+const AB_TOTAL=9;
+let G=null;
+const app=document.getElementById("app");
+function newGame(){
+  G={deck:shuffle(RAW.slice()),q:null,inSet:0,setRes:[],atBat:1,outs:0,inning:1,bases:[0,0,0],runs:0,rival:2+Math.floor(Math.random()*3),hits:0,hr:0,correct:0,answered:0,log:[]};
+  nextQuestion();
+}
+function scoreboard(){
+  return `<div class="board"><div class="row"><span class="team">⚾ ${esc(save.name||"ぼく")}のチーム</span><span class="runs">${G.runs}</span></div>
+  <div class="row"><span class="team" style="color:#9cf">🔥 ライバル校</span><span class="runs" style="color:#9cf;text-shadow:0 0 8px #39f">${G.rival}</span></div>
+  <div class="meta"><span>${G.inning}回のウラ ・ 第${G.atBat}打席 / ${AB_TOTAL}</span><span class="outs">OUT<span class="${G.outs>0?"on":""}"></span><span class="${G.outs>1?"on":""}"></span></span></div></div>`;
+}
+function powerBar(){
+  let s="";for(let i=0;i<3;i++){const r=G.setRes[i];s+=`<span class="${r===true?"on":r===false?"miss":""}">${r===false?"❌":"⚾"}</span>`;}
+  return `<div class="power"><span>パワー</span><span class="balls">${s}</span><span>3問正解で打席へ！${G.inSet<3?`（あと${3-G.inSet}問）`:""}</span></div>`;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+
+/* ========== タイトル ========== */
+function title(){
+  const rate=save.answered?Math.round(save.correct/save.answered*100):0;
+  app.innerHTML=`<div class="title"><h1>国語<br>スタジアム</h1><p>⚾ 国語の問題を解いて打席に立て！ ⚾<br>小6・中1 入会テスト対策</p></div>
+  <input id="nm" maxlength="10" placeholder="選手名を入力（例：ゆうと）" value="${esc(save.name)}">
+  <button class="btn" id="go">⚾ プレイボール！</button>
+  <div class="rules">📘 <b>ルール</b><br>
+  ・問題を<b>3問</b>解くと<b>打席</b>に立てる<br>
+  ・正解が多いほど<b>パワーアップ</b>！ 3問全問正解ならホームランも出やすい<br>
+  ・打席では、ボールがきたら<b>タイミングよくスイング</b>！（オレンジゾーンがジャストミート）<br>
+  ・全${AB_TOTAL}打席でライバル校の点数をこえたら勝利🏆</div>
+  <div class="stats"><div>試合数<b>${save.games}</b></div><div>勝利<b>${save.wins}</b></div><div>最高得点<b>${save.best}</b></div>
+  <div>通算ヒット<b>${save.hits}</b></div><div>通算HR<b>${save.hr}</b></div><div>正答率<b>${rate}%</b></div></div>`;
+  document.getElementById("go").onclick=()=>{save.name=document.getElementById("nm").value.trim().slice(0,10);store();tone(1,0.01);newGame();};
+}
+
+/* ========== 問題 ========== */
+function nextQuestion(){
+  if(!G.deck.length)G.deck=shuffle(RAW.slice());
+  G.q=build(G.deck.pop());
+  const q=G.q;
+  app.innerHTML=scoreboard()+powerBar()+`<div class="card"><span class="cat">${q.c}</span><div class="prompt">${q.p}</div><div class="qtext">${q.h}</div>
+  <div class="choices">${q.ch.map((c,i)=>`<button type="button" data-i="${i}">${c}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><div id="nx"></div></div>`;
+  app.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  window.scrollTo(0,0);
+}
+function answer(i){
+  const q=G.q,ok=i===q.ans,btns=app.querySelectorAll(".choices button");
+  btns.forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add("ok");else if(k===i)b.classList.add("ng");});
+  G.answered++;save.answered++;if(ok){G.correct++;save.correct++;}store();
+  G.setRes.push(ok);G.inSet++;
+  ok?SE.ok():SE.ng();
+  const fb=document.getElementById("fb");
+  fb.className="fb "+(ok?"ok":"ng");
+  fb.innerHTML=`<b>${ok?"⭕ 正解！ナイス！":"❌ おしい！ 正解は「"+q.ch[q.ans]+"」"}</b><br>💡 ${q.e}`;
+  if(!ok)app.querySelector(".card").classList.add("shake");
+  app.querySelector(".power").outerHTML=powerBar();
+  const nx=document.getElementById("nx");
+  if(G.inSet>=3){nx.innerHTML=`<button class="btn" id="n">⚾ 打席へ向かう！</button>`;document.getElementById("n").onclick=batting;}
+  else{nx.innerHTML=`<button class="btn blue" id="n">次の問題へ ▶</button>`;document.getElementById("n").onclick=nextQuestion;}
+}
+
+/* ========== 打席 ========== */
+const HOME={x:200,y:268},MOUND={x:200,y:200};
+const BASEPOS=[{x:262,y:208},{x:200,y:150},{x:138,y:208}];
+function fieldSVG(){
+  return `<svg viewBox="0 0 400 300" id="fd">
+  <defs><radialGradient id="sky" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#20407a"/><stop offset="1" stop-color="#0a1530"/></radialGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f3e"/><stop offset="1" stop-color="#1f6d2c"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".9"><circle cx="40" cy="18" r="5"/><circle cx="360" cy="18" r="5"/><circle cx="60" cy="14" r="3"/><circle cx="340" cy="14" r="3"/></g>
+  <path d="M0 70 Q200 -10 400 70 L400 85 Q200 5 0 85Z" fill="#3a4a6a"/>
+  <g fill="#ffcc80" opacity=".5">${Array.from({length:40},(_,i)=>`<circle cx="${10+i*10}" cy="${62-Math.sin(i/39*Math.PI)*42+(i%3)*3}" r="1.8"/>`).join("")}</g>
+  <path d="M200 280 L0 95 Q200 10 400 95 Z" fill="url(#grass)"/>
+  <path d="M0 95 Q200 10 400 95" stroke="#1b3d1b" stroke-width="6" fill="none"/>
+  <text x="200" y="45" text-anchor="middle" fill="#ffeb3b" font-size="9" font-weight="bold" opacity=".8">KOKUGO STADIUM</text>
+  ${[0,1,2,3,4,5].map(i=>`<path d="M200 280 L${-40+i*96} 60" stroke="rgba(255,255,255,.04)" stroke-width="18"/>`).join("")}
+  <path d="M200 285 L268 210 L200 135 L132 210 Z" fill="#c98b4f"/>
+  <path d="M200 268 L262 208 L200 150 L138 208 Z" fill="#3a9a48"/>
+  <line x1="200" y1="270" x2="0" y2="85" stroke="#fff" stroke-width="1.5"/><line x1="200" y1="270" x2="400" y2="85" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="200" cy="208" r="10" fill="#c98b4f"/>
+  ${BASEPOS.map((b,i)=>`<rect id="b${i}" x="${b.x-6}" y="${b.y-6}" width="12" height="12" transform="rotate(45 ${b.x} ${b.y})" fill="${G.bases[i]?"#ffeb3b":"#fff"}" stroke="#333"/>`).join("")}
+  ${BASEPOS.map((b,i)=>`<g id="r${i}" opacity="${G.bases[i]?1:0}"><circle cx="${b.x}" cy="${b.y-14}" r="4.5" fill="#ffccbc"/><rect x="${b.x-4}" y="${b.y-10}" width="8" height="9" rx="2" fill="#e53935"/></g>`).join("")}
+  <path d="M195 268 L205 268 L205 273 L200 277 L195 273Z" fill="#fff"/>
+  <g id="pitcher"><circle cx="200" cy="190" r="4.5" fill="#ffccbc"/><rect x="196" y="194" width="8" height="10" rx="2" fill="#1e88e5"/><rect x="195" y="188" width="10" height="2.5" fill="#0d47a1"/></g>
+  <g id="catcher"><ellipse cx="200" cy="284" rx="8" ry="5" fill="#455a64"/></g>
+  <g id="batter"><circle cx="178" cy="258" r="6" fill="#ffccbc"/><path d="M171 255 Q178 247 185 255 Z" fill="#e53935"/><rect x="173" y="263" width="10" height="14" rx="3" fill="#fafafa" stroke="#e53935"/>
+  <g id="bat" transform="rotate(-60 182 264)"><rect x="181" y="240" width="3.5" height="25" rx="1.6" fill="#8d5524"/></g></g>
+  <g id="ballg"><ellipse id="shadow" cx="-20" cy="-20" rx="3" ry="1.5" fill="rgba(0,0,0,.35)"/><circle id="ball" cx="-20" cy="-20" r="3" fill="#fff" stroke="#c62828" stroke-width=".7"/></g>
+  </svg>`;
+}
+let pitchState=null;
+function batting(){
+  const correct=G.setRes.filter(x=>x).length;
+  const msg=["ふんばれ！ タイミングで勝負だ！","1本いこう！","いい感じ！ ジャストミートで長打だ！","パワーMAX！ ホームランをねらえ！🔥"][correct];
+  app.innerHTML=scoreboard()+powerBar()+`<div class="fieldwrap">${fieldSVG()}<div class="banner" id="bn"></div></div>
+  <div class="meter"><div class="zone-good"></div><div class="zone-best"></div><div class="needle" id="nd"></div></div>
+  <div class="hint">${msg}</div>
+  <div id="ctl"><button class="btn swing" id="sw" type="button">⚾ スイング！</button></div>
+  <div class="log">${G.log.slice(-5).reverse().join("<br>")||"打席結果がここに表示されるよ"}</div>`;
+  document.querySelector(".power").outerHTML=`<div class="power"><span>パワー ${"★".repeat(correct)}${"☆".repeat(3-correct)}</span><span>${correct}/3 正解</span></div>`;
+  const sw=document.getElementById("sw");
+  sw.disabled=true;sw.textContent="ピッチャー、振りかぶって…";
+  setTimeout(pitch,900);
+}
+function pitch(){
+  const sw=document.getElementById("sw");if(!sw)return;
+  sw.disabled=false;sw.textContent="⚾ スイング！（スペースキーでもOK）";
+  const D=1050+Math.random()*450;const start=performance.now();
+  pitchState={done:false,start,D};
+  const ball=document.getElementById("ball"),shadow=document.getElementById("shadow"),nd=document.getElementById("nd");
+  sw.onclick=()=>swing();
+  function step(now){
+    if(!pitchState||pitchState.done)return;
+    const p=(now-start)/D;
+    nd.style.left=Math.min(p,1)*98+"%";
+    const k=Math.min(p/0.83,1.3);
+    const x=MOUND.x+(HOME.x-MOUND.x+2)*k, y=192+(HOME.y-6-192)*k;
+    ball.setAttribute("cx",x);ball.setAttribute("cy",y);ball.setAttribute("r",2.5+3.5*Math.min(k,1.2));
+    shadow.setAttribute("cx",x);shadow.setAttribute("cy",y+8);
+    if(p>=1){pitchState.done=true;resolve(null);return;}
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function swing(){
+  if(!pitchState||pitchState.done)return;
+  const p=(performance.now()-pitchState.start)/pitchState.D;
+  pitchState.done=true;
+  const bat=document.getElementById("bat");let a=-60;
+  const t0=performance.now();
+  (function rot(now){const q=Math.min((now-t0)/140,1);a=-60+200*q;bat.setAttribute("transform",`rotate(${a} 182 264)`);if(q<1)requestAnimationFrame(rot);})(t0);
+  let timing=0; if(p>=.77&&p<=.88)timing=2; else if(p>=.66&&p<=.95)timing=1;
+  resolve(timing);
+}
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&pitchState&&!pitchState.done&&document.getElementById("sw")){e.preventDefault();swing();}});
+
+const RESULTS={
+  K:{t:"空振り三振",col:"#90caf9",out:1},LK:{t:"見逃し三振",col:"#90caf9",out:1},
+  G:{t:"ゴロ アウト",col:"#b0bec5",out:1},F:{t:"フライ アウト",col:"#b0bec5",out:1},
+  H:{t:"ヒット！",col:"#81c784",n:1},D:{t:"ツーベース！！",col:"#4fc3f7",n:2},T:{t:"スリーベース！！",col:"#ba68c8",n:3},HR:{t:"ホームラン！！！",col:"#ffeb3b",n:4}
+};
+const TABLE=[ // 総合力0〜5 の重み [K,G,F,H,D,T,HR]
+ [70,18,12,0,0,0,0],[40,28,20,12,0,0,0],[15,24,22,30,7,2,0],[5,15,18,38,15,5,4],[0,8,12,35,25,8,12],[0,0,5,25,25,15,30]];
+function pick(w){const keys=["K","G","F","H","D","T","HR"];let s=w.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return keys[i];}return "H";}
+function resolve(timing){
+  pitchState=null;
+  const correct=G.setRes.filter(x=>x).length;
+  let key;
+  if(timing===null)key="LK";
+  else if(timing===0)key=Math.random()<.75?"K":(Math.random()<.5?"G":"F");
+  else key=pick(TABLE[Math.min(5,correct+timing)]);
+  const R=RESULTS[key];
+  const ctl=document.getElementById("ctl");ctl.innerHTML="";
+  const ball=document.getElementById("ball"),shadow=document.getElementById("shadow");
+  const sx=+ball.getAttribute("cx"),sy=+ball.getAttribute("cy");
+  const targets={K:[200,288,0],LK:[200,288,0],G:[[236,192],[160,196]][Math.random()<.5?0:1].concat(0),F:[[150,80],[260,75]][Math.random()<.5?0:1].concat(60),H:[[110,140],[300,130]][Math.random()<.5?0:1].concat(25),D:[[350,105],[45,110]][Math.random()<.5?0:1].concat(45),T:[[385,92],[18,96]][Math.random()<.5?0:1].concat(55),HR:[200+(Math.random()*160-80),-15,110]};
+  const [tx,ty,hgt]=targets[key];
+  const isHit=!!R.n, contact=key!=="K"&&key!=="LK";
+  contact?SE.hit():SE.miss();
+  const dur=key==="K"||key==="LK"?300:key==="HR"?1500:key==="G"?700:1100;
+  const t0=performance.now();
+  (function fly(now){
+    const q=Math.min((now-t0)/dur,1);
+    const x=sx+(tx-sx)*q, gy=sy+(ty-sy)*q, h=hgt*4*q*(1-q);
+    ball.setAttribute("cx",x);ball.setAttribute("cy",gy-h);ball.setAttribute("r",3+h/18);
+    shadow.setAttribute("cx",x);shadow.setAttribute("cy",gy+4);
+    if(q<1)requestAnimationFrame(fly);else after();
+  })(t0);
+  function after(){
+    let scored=0;
+    if(isHit){
+      const nb=[0,0,0];
+      for(let i=2;i>=0;i--)if(G.bases[i]){const p=i+R.n;if(p>=3)scored++;else nb[p]=1;}
+      if(R.n>=4)scored++;else nb[R.n-1]=1;
+      G.bases=nb;G.runs+=scored;G.hits++;save.hits++;if(key==="HR"){G.hr++;save.hr++;}
+    }else G.outs++;
+    store();
+    BASEPOS.forEach((b,i)=>{document.getElementById("b"+i).setAttribute("fill",G.bases[i]?"#ffeb3b":"#fff");document.getElementById("r"+i).setAttribute("opacity",G.bases[i]?1:0);});
+    const bn=document.getElementById("bn");
+    bn.style.color=R.col;
+    bn.innerHTML=R.t+(scored?`<small>🎉 ${scored}点 入った！</small>`:(key==="LK"?"<small>ボールが来たらスイングしよう！</small>":""));
+    bn.classList.add("show");
+    if(scored||key==="HR"){SE.cheer();confetti(key==="HR"?60:25);}
+    G.log.push(`第${G.atBat}打席：${R.t.replace(/！/g,"")}${scored?`（${scored}点）`:""}`);
+    let change=false;
+    if(G.outs>=3){change=true;}
+    setTimeout(()=>{
+      const last=G.atBat>=AB_TOTAL;
+      const c=document.getElementById("ctl");if(!c)return;
+      document.querySelector(".board").outerHTML=scoreboard();
+      if(change&&!last){c.innerHTML=`<div class="hint" style="font-size:16px;color:#ffeb3b">⚠ 3アウト チェンジ！ 次の回へ</div>`;}
+      c.innerHTML+=last?`<button class="btn" id="n">🏁 試合結果を見る</button>`:`<button class="btn blue" id="n">次の打席へ（問題3問）▶</button>`;
+      document.getElementById("n").onclick=()=>{
+        if(change){G.outs=0;G.bases=[0,0,0];G.inning++;}
+        if(last){endGame();return;}
+        G.atBat++;G.inSet=0;G.setRes=[];nextQuestion();
+      };
+    },key==="HR"?1400:900);
+  }
+}
+function confetti(n){
+  const w=document.querySelector(".fieldwrap");if(!w)return;
+  const cols=["#ffeb3b","#ff5722","#4caf50","#2196f3","#e91e63","#fff"];
+  for(let i=0;i<n;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"%";d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.6+"s";w.appendChild(d);setTimeout(()=>d.remove(),3000);}
+}
+function endGame(){
+  const win=G.runs>G.rival,draw=G.runs===G.rival;
+  save.games++;if(win)save.wins++;if(G.runs>save.best)save.best=G.runs;store();
+  const rate=G.answered?Math.round(G.correct/G.answered*100):0;
+  app.innerHTML=scoreboard()+`<div class="card" style="text-align:center">
+  <div class="result-big" style="color:${win?"#e65100":draw?"#455a64":"#1565c0"}">${win?"🏆 勝利！":draw?"🤝 引き分け":"😢 惜敗…"}</div>
+  <div style="font-size:22px;font-weight:bold">${G.runs} － ${G.rival}</div>
+  <p style="margin:10px 0;line-height:1.8">${win?"ナイスゲーム！国語の力でつかんだ勝利だ！":draw?"あと1点！次は勝ち越そう！":"次は3問全問正解でパワーMAXをねらおう！"}</p>
+  <div class="stats" style="color:#222">${[["ヒット",G.hits],["ホームラン",G.hr],["正答率",rate+"%"]].map(a=>`<div style="background:#eef3fb;color:#456">${a[0]}<b style="color:#e65100">${a[1]}</b></div>`).join("")}</div>
+  <div class="log" style="text-align:left;color:#333;background:#f3efe2;max-height:none">${G.log.join("<br>")}</div>
+  <button class="btn" id="again">⚾ もう1試合！</button><button class="btn gray" id="top">タイトルへ</button></div>`;
+  if(win){SE.cheer();}
+  document.getElementById("again").onclick=newGame;
+  document.getElementById("top").onclick=title;
+}
+title();
+})();
+</script>
+</body>
+</html>
