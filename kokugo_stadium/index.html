@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>国語スタジアム ⚾ KOKUGO STADIUM</title>
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ========== 問題の受け皿（問題ファイルより先に読み込む） ========== -->
+<script>
+window.KQ = {
+  list: [],
+  errors: [],
+  /* defaults: { c:ジャンル, p:指示文 } / items: 問題の配列 */
+  add: function (defaults, items) {
+    var src = (document.currentScript && document.currentScript.src || "").split("/").pop();
+    (items || []).forEach(function (item, i) {
+      var q = Object.assign({}, defaults, item);
+      var msg = KQ.check(q);
+      if (msg) { KQ.errors.push(src + " の " + (i + 1) + "問目：" + msg); console.warn("[国語スタジアム] " + src + " #" + (i + 1) + " " + msg, item); }
+      else KQ.list.push(q);
+    });
+  },
+  check: function (q) {
+    if (!q.c) return "ジャンル(c)がありません";
+    if (!q.p) return "指示文(p)がありません";
+    if (!q.e) return "解説(e)がありません";
+    if (q.s) {
+      if (!Array.isArray(q.s) || !q.s.length) return "文節(s)が空です";
+      var labels = q.s.filter(function (x) { return x[1]; }).map(function (x) { return x[1]; });
+      if (q.s.filter(function (x) { return x[2]; }).length !== 1) return "〰線の文節はちょうど1つにしてください";
+      if (labels.length < 2) return "記号つきの文節が2つ以上必要です";
+      if (new Set(labels).size !== labels.length) return "記号が重複しています";
+      if (labels.indexOf(q.a) < 0) return "正解(a)「" + q.a + "」が記号の中にありません";
+    } else {
+      if (!q.h) return "問題文(h)がありません";
+      if (!Array.isArray(q.ch) || q.ch.length < 2) return "選択肢(ch)は2つ以上必要です";
+      if (new Set(q.ch).size !== q.ch.length) return "選択肢(ch)が重複しています";
+    }
+    return "";
+  }
+};
+</script>
+
+<!-- ========== 問題ファイルの読み込み（ジャンルを増やしたらここに1行追加） ========== -->
+<script src="questions/01_kanji_yomi.js"></script>
+<script src="questions/02_kanji_kaki.js"></script>
+<script src="questions/03_kanyouku.js"></script>
+<script src="questions/04_okurigana.js"></script>
+<script src="questions/05_shugo.js"></script>
+<script src="questions/06_kakariuke.js"></script>
+
+<!-- ========== ゲーム本体（演出→本体の順に読み込む） ========== -->
+<script src="js/fx.js?v=6"></script>
+<script src="js/game.js?v=6"></script>
+
+</body>
+</html>

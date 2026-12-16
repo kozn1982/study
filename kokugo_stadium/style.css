@@ -1,0 +1,169 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;background:radial-gradient(ellipse at top,#1d3b6e 0%,#0b1630 60%,#060c1c 100%);color:#fff;min-height:100vh}
+#app{max-width:540px;margin:0 auto;padding:10px 12px 30px}
+.board{background:#111;border:3px solid #3a3a3a;border-radius:10px;padding:8px 10px;font-family:"Courier New",monospace;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.board .row{display:flex;justify-content:space-between;align-items:center}
+.team{font-size:14px;color:#ffd54a;font-weight:bold}
+.runs{font-size:26px;color:#ffeb3b;font-weight:bold;text-shadow:0 0 8px #ff9800;min-width:34px;text-align:right}
+.meta{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:#9fe;align-items:center}
+.outs span{display:inline-block;width:12px;height:12px;border-radius:50%;background:#333;margin-left:4px;border:1px solid #555}
+.outs span.on{background:#f44336;box-shadow:0 0 6px #f44336}
+.card{background:#fdfaf2;color:#222;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.cat{display:inline-block;background:#1d3b6e;color:#fff;font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.prompt{font-size:14px;color:#555;margin-bottom:10px;line-height:1.6}
+.qtext{font-size:21px;line-height:2.1;margin-bottom:14px;font-weight:bold;letter-spacing:.03em}
+.u{border-bottom:3px solid #d32f2f;padding:0 2px}
+.wavy{text-decoration:underline wavy #d32f2f;text-underline-offset:6px;text-decoration-thickness:2px}
+.box{display:inline-block;min-width:2.2em;border:2px solid #333;text-align:center;margin:0 3px;line-height:1.4;background:#fff}
+.seg{display:inline-block;position:relative;margin:10px 5px 0 0}
+.lb{position:absolute;top:-16px;left:0;font-size:12px;color:#1d3b6e;font-weight:bold}
+.mean{font-size:15px;color:#444;font-weight:normal}
+.choices{display:grid;gap:9px}
+.choices button{font-size:19px;padding:13px;border-radius:10px;border:2px solid #c9c2ad;background:#fff;color:#222;cursor:pointer;font-family:inherit;font-weight:bold;transition:transform .08s}
+.choices button:active{transform:scale(.97)}
+.choices button.ok{background:#e3f6e5;border-color:#2e7d32;color:#1b5e20}
+.choices button.ng{background:#fde4e4;border-color:#c62828;color:#b71c1c}
+.choices button:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:15px;line-height:1.7;display:none}
+.fb.ok{background:#e8f5e9;border-left:6px solid #2e7d32;display:block}
+.fb.ng{background:#ffebee;border-left:6px solid #c62828;display:block}
+.fb b{font-size:17px}
+.btn{display:block;width:100%;margin-top:12px;padding:15px;font-size:19px;font-weight:bold;border:none;border-radius:12px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(#ff7043,#e64a19);box-shadow:0 4px 0 #a33a12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a33a12}
+.btn.blue{background:linear-gradient(#42a5f5,#1565c0);box-shadow:0 4px 0 #0d3c7a}
+.btn.gray{background:linear-gradient(#90a4ae,#546e7a);box-shadow:0 4px 0 #37474f}
+.btn:disabled{opacity:.5;cursor:default}
+.power{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#cfe}
+.power .balls span{font-size:20px;opacity:.25;filter:grayscale(1)}
+.power .balls span.on{opacity:1;filter:none}
+.power .balls span.miss{opacity:.9;filter:none}
+.fieldwrap{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+svg{display:block;width:100%;height:auto;background:#0e3b1c}
+.banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:44px;font-weight:900;letter-spacing:.05em;opacity:0;transform:scale(.4);transition:all .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 4px 10px rgba(0,0,0,.7)}
+.banner.show{opacity:1;transform:scale(1)}
+.banner small{display:block;font-size:18px;-webkit-text-stroke:0;color:#fff;margin-top:4px}
+.meter{position:relative;height:22px;background:#263238;border-radius:11px;margin-top:10px;overflow:hidden;border:2px solid #455a64}
+.zone-good{position:absolute;top:0;bottom:0;left:66%;width:29%;background:rgba(255,235,59,.35)}
+.zone-best{position:absolute;top:0;bottom:0;left:77%;width:11%;background:rgba(255,87,34,.75)}
+.needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;left:0;box-shadow:0 0 6px #fff}
+.swing{font-size:26px;padding:20px;background:linear-gradient(#ffca28,#f57f17);box-shadow:0 5px 0 #8d4a00;color:#3a1d00}
+.swing:active{box-shadow:0 1px 0 #8d4a00}
+.hint{font-size:13px;color:#bcd;text-align:center;margin-top:6px}
+.title{text-align:center;padding:24px 6px 10px}
+.title h1{font-size:40px;line-height:1.1;color:#ffeb3b;text-shadow:0 0 14px #ff9800,0 3px 0 #b33}
+.title p{margin-top:10px;color:#cde;line-height:1.7;font-size:15px}
+.rules{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.8;color:#e0ecff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#cde}
+.stats b{display:block;font-size:22px;color:#ffeb3b}
+.qcount{margin-top:10px;font-size:12px;color:#9fb6d6;text-align:center;line-height:1.7}
+.err{margin-top:12px;background:#ffebee;color:#b71c1c;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+input{width:100%;padding:12px;font-size:18px;border-radius:10px;border:2px solid #456;margin-top:12px;font-family:inherit;text-align:center}
+.log{margin-top:10px;font-size:13px;color:#cde;line-height:1.7;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 12px;max-height:120px;overflow:auto}
+.confetti{position:absolute;top:-10px;width:8px;height:14px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(420px) rotate(720deg);opacity:.2}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none!important}
+.result-big{font-size:48px;font-weight:900;text-align:center;margin:8px 0}
+
+/* ========== 演出の土台（v2） ========== */
+button{touch-action:manipulation}
+.fx-layer{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+.fxrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#cde}
+.fxrow small{flex-basis:100%;text-align:center;font-size:11px;color:#9fb6d6;margin-top:-4px}
+.fxrow small:empty{display:none}
+.fxbtn{min-width:76px;min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid #607d8b;background:#37474f;color:#cfd8dc;font-size:16px;font-weight:bold;font-family:inherit;cursor:pointer}
+.fxbtn.on{border-color:#ffb300;background:linear-gradient(#ffca28,#f57f17);color:#3a1d00;box-shadow:0 0 10px rgba(255,193,7,.5)}
+.fxbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ========== フェーズ2：問題画面 ========== */
+/* カードの登場（fill-mode:backwards … 終わったら :active の押しこみを邪魔しない） */
+.card{position:relative;animation:cardIn .36s cubic-bezier(.2,.9,.3,1.15) backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
+.choices button{animation:btnIn .22s ease-out backwards;animation-delay:var(--d,0ms)}
+@keyframes btnIn{from{opacity:0;transform:translateY(10px)}}
+/* 正解：選んだボタンが弾む */
+.choices button.ok.pop{animation:pop .42s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.09)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+/* 不正解：カードが揺れて赤くフラッシュ */
+.card.shake{animation:cardShake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes cardShake{15%{transform:translateX(-9px) rotate(-.6deg)}35%{transform:translateX(8px) rotate(.5deg)}55%{transform:translateX(-5px)}75%{transform:translateX(3px)}100%{transform:none}}
+.flash{position:absolute;inset:0;border-radius:inherit;background:#e53935;opacity:0;pointer-events:none}
+.card.miss .flash{animation:flash .22s ease-out}
+@keyframes flash{0%{opacity:0}30%{opacity:.32}100%{opacity:0}}
+/* 解説がすっと出る */
+.fb.ok,.fb.ng{animation:fbIn .28s ease-out backwards}
+@keyframes fbIn{from{opacity:0;transform:translateY(-6px)}}
+/* パワー：答えた1球が光り、ゲージがたまる */
+.power{flex-wrap:wrap;row-gap:4px}
+.power .balls span{display:inline-block;transition:opacity .2s,filter .2s}
+.power .balls span.pop{animation:ballPop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes ballPop{0%{transform:scale(.4) rotate(-90deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:none}}
+.pg{flex-basis:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.pg i{position:absolute;inset:0;background:linear-gradient(90deg,#ffd54a,#ff9800,#ff5722);transform-origin:left center;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+.power.max .ptxt{color:#ffeb3b;font-weight:bold;animation:maxIn .5s cubic-bezier(.3,1.8,.5,1) backwards}
+@keyframes maxIn{from{transform:scale(.6);opacity:0}}
+.power.max .pg::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 1.2s ease-in-out .2s 2 backwards}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* 「打席へ向かう！」ボタンのまわりに光の輪（ボタン本体は動かさない） */
+.btn.go-bat{position:relative}
+#nx .btn{scroll-margin-bottom:16px}
+.btn.go-bat::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px #ffeb3b;opacity:0;pointer-events:none;animation:ring 1.3s ease-out .3s infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.07,1.25)}}
+
+/* ========== フェーズ3：打席 ========== */
+/* バナー：360px幅でも「ホームラン！！！」がはみ出さない */
+.banner{font-size:clamp(24px,9.2vw,44px);padding:0 6px;white-space:nowrap}
+.banner small{font-size:clamp(14px,4.4vw,18px);white-space:normal}
+/* ジャストミート：白フラッシュと文字 */
+.hitflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:hitflash .2s ease-out}
+@keyframes hitflash{0%{opacity:.85}100%{opacity:0}}
+.jm{position:absolute;left:0;right:0;top:58%;text-align:center;font-size:clamp(18px,6vw,26px);font-weight:900;color:#ffeb3b;-webkit-text-stroke:1.5px #b71c1c;paint-order:stroke fill;pointer-events:none;opacity:0;animation:jm .65s cubic-bezier(.2,1.6,.4,1)}
+@keyframes jm{0%{opacity:0;transform:scale(.5) rotate(-8deg)}25%{opacity:1;transform:scale(1.15) rotate(-4deg)}75%{opacity:1;transform:scale(1) rotate(-4deg) translateY(-4px)}100%{opacity:0;transform:scale(1) rotate(-4deg) translateY(-10px)}}
+
+/* ========== フェーズ4：打球・走塁・ホームラン ========== */
+/* ホームインの「+1」 */
+.homein{position:absolute;left:0;right:0;top:80%;text-align:center;font-size:clamp(20px,6.5vw,28px);font-weight:900;color:#ffeb3b;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;pointer-events:none;opacity:0;animation:homein .75s ease-out}
+@keyframes homein{0%{opacity:0;transform:translateY(6px) scale(.6)}25%{opacity:1;transform:translateY(-4px) scale(1.2)}80%{opacity:1;transform:translateY(-14px) scale(1)}100%{opacity:0;transform:translateY(-20px)}}
+/* スコアボードの数字が弾む */
+.runs{display:inline-block;transform-origin:right center}
+.runs.bump{animation:bump .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.6);color:#fff}100%{transform:scale(1)}}
+/* 観客のウェーブ（左から順に跳ねる・最大0.9秒） */
+.fans{transition:opacity .2s}
+.fans.wave{opacity:.95}
+.fans.wave circle{animation:fan .45s ease-out backwards;animation-delay:calc(var(--i) * 11ms)}
+@keyframes fan{0%{transform:translateY(0)}40%{transform:translateY(-6px);fill:#fff}100%{transform:translateY(0)}}
+
+/* ========== フェーズ5：タイトル・テロップ・試合結果 ========== */
+/* タイトル：ロゴが弾んで登場／ボールがゆっくり回る／照明がゆらぐ（ずっと動くのはこの3つだけ） */
+.title{position:relative;isolation:isolate}
+.title::before{content:"";position:absolute;left:50%;top:0;width:300px;height:220px;margin-left:-150px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,213,79,.28),rgba(255,213,79,0) 65%);animation:lights 3.2s ease-in-out infinite alternate}
+@keyframes lights{from{opacity:.45}to{opacity:1}}
+.title h1 span{display:inline-block;animation:logoIn .6s cubic-bezier(.2,1.6,.4,1) backwards}
+.title h1 .l2{animation-delay:.12s}
+@keyframes logoIn{from{opacity:0;transform:translateY(-26px) scale(.7)}}
+.tball{display:inline-block;font-size:30px;line-height:1;margin-bottom:4px;animation:tball 6s linear infinite}
+@keyframes tball{to{transform:rotate(360deg)}}
+.title p{animation:fbIn .4s ease-out .3s backwards}
+/* テロップ */
+.telop{position:fixed;left:0;right:0;top:max(8px,6vh);z-index:40;pointer-events:none;text-align:center;padding:10px 0 12px;color:#fff;font-weight:900;font-size:clamp(22px,7vw,34px);letter-spacing:.06em;-webkit-text-stroke:1.5px #0d1b3a;paint-order:stroke fill;background:linear-gradient(90deg,rgba(21,101,192,0),rgba(21,101,192,.94) 14%,rgba(21,101,192,.94) 86%,rgba(21,101,192,0));opacity:0;animation:telop 1.2s cubic-bezier(.2,.8,.2,1)}
+.telop.red{background:linear-gradient(90deg,rgba(198,40,40,0),rgba(198,40,40,.94) 14%,rgba(198,40,40,.94) 86%,rgba(198,40,40,0))}
+.telop small{display:block;font-size:clamp(13px,4vw,16px);letter-spacing:0;-webkit-text-stroke:0;margin-top:2px;color:#ffeb3b}
+@keyframes telop{0%{opacity:0;transform:translateX(60%)}18%{opacity:1;transform:translateX(0)}82%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-60%)}}
+/* 試合結果 */
+.final{font-size:30px;font-weight:900;color:#333;font-variant-numeric:tabular-nums}
+.result-big.reveal{animation:logoIn .5s cubic-bezier(.2,1.6,.4,1) .9s backwards}
+.newrec{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:20px;background:linear-gradient(#ffe082,#ffb300);color:#5d2c00;font-weight:900;font-size:15px;box-shadow:0 2px 0 #c77800;animation:logoIn .5s cubic-bezier(.2,1.6,.4,1) .95s backwards}
+
+/* 演出OFF（タイトルの設定）… 動きを止め、色の変化だけ残す */
+body.fx-off .shake{animation:none}
+body.fx-off .confetti,body.fx-off .btn.go-bat::after,body.fx-off .power.max .pg::after,body.fx-off .flash,body.fx-off .hitflash,body.fx-off .jm,body.fx-off .homein,body.fx-off .telop{display:none}
+body.fx-off *,body.fx-off *::before,body.fx-off *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+/* JSが動く前でも端末の「動きを減らす」を尊重（ONを選んだ人は fx-on で解除） */
+@media (prefers-reduced-motion:reduce){
+  body:not(.fx-on) .shake{animation:none}
+  body:not(.fx-on) .confetti,body:not(.fx-on) .btn.go-bat::after,body:not(.fx-on) .power.max .pg::after,body:not(.fx-on) .flash,body:not(.fx-on) .hitflash,body:not(.fx-on) .jm,body:not(.fx-on) .homein,body:not(.fx-on) .telop{display:none}
+  body:not(.fx-on) *,body:not(.fx-on) *::before,body:not(.fx-on) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
