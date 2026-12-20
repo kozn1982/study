@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>国語スタジアム ⚾ KOKUGO STADIUM</title>
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="gacha.css?v=2">
+</head>
+<body>
+<div id="app"></div>
+<!-- ========== 問題の受け皿（問題ファイルより先に読み込む） ========== -->
+<script>
+window.KQ = {
+  list: [],
+  errors: [],
+  /* defaults: { c:ジャンル, p:指示文 } / items: 問題の配列 */
+  add: function (defaults, items) {
+    var src = (document.currentScript && document.currentScript.src || "").split("/").pop();
+    (items || []).forEach(function (item, i) {
+      var q = Object.assign({}, defaults, item);
+      var msg = KQ.check(q);
+      if (msg) { KQ.errors.push(src + " の " + (i + 1) + "問目：" + msg); console.warn("[国語スタジアム] " + src + " #" + (i + 1) + " " + msg, item); }
+      else KQ.list.push(q);
+    });
+  },
+  check: function (q) {
+    if (!q.c) return "ジャンル(c)がありません";
+    if (!q.p) return "指示文(p)がありません";
+    if (!q.e) return "解説(e)がありません";
+    if (q.s) {
+      if (!Array.isArray(q.s) || !q.s.length) return "文節(s)が空です";
+      var labels = q.s.filter(function (x) { return x[1]; }).map(function (x) { return x[1]; });
+      if (q.s.filter(function (x) { return x[2]; }).length !== 1) return "〰線の文節はちょうど1つにしてください";
+      if (labels.length < 2) return "記号つきの文節が2つ以上必要です";
+      if (new Set(labels).size !== labels.length) return "記号が重複しています";
+      if (labels.indexOf(q.a) < 0) return "正解(a)「" + q.a + "」が記号の中にありません";
+    } else {
+      if (!q.h) return "問題文(h)がありません";
+      if (!Array.isArray(q.ch) || q.ch.length < 2) return "選択肢(ch)は2つ以上必要です";
+      if (new Set(q.ch).size !== q.ch.length) return "選択肢(ch)が重複しています";
+    }
+    return "";
+  }
+};
+</script>
+<!-- ========== 教科の区切り（KS.begin のあとに読み込んだ問題がその教科になる） ========== -->
+<script>
+window.KS = {
+  list: [],
+  /* id:保存用の名前 / name:画面の教科名 / icon:絵文字 / color:テーマ色 */
+  begin: function (id, name, icon, color) { KS.list.push({ id: id, name: name, icon: icon, color: color, from: KQ.list.length }); }
+};
+</script>
+<!-- ========== 問題ファイルの読み込み（ジャンルを増やしたらここに1行追加） ========== -->
+<script>KS.begin("kokugo", "国語", "📖", "#ff7043");</script>
+<script src="questions/01_kanji_yomi.js"></script>
+<script src="questions/02_kanji_kaki.js"></script>
+<script src="questions/03_kanyouku.js"></script>
+<script src="questions/04_okurigana.js"></script>
+<script src="questions/05_shugo.js"></script>
+<script src="questions/06_kakariuke.js"></script>
+<script src="questions/07_kotowaza.js"></script>
+<script src="questions/08_yojijukugo.js"></script>
+<!-- 算数・数学 -->
+<script>KS.begin("sansu", "算数", "🔢", "#42a5f5");</script>
+<script src="questions/sansu/s1_bunsu_shosu.js"></script>
+<script src="questions/sansu/s2_seifu.js"></script>
+<script src="questions/sansu/s3_wariai.js"></script>
+<script src="questions/sansu/s4_zukei.js"></script>
+<script src="questions/sansu/s5_houteishiki.js"></script>
+<!-- 英語 -->
+<script>KS.begin("eigo", "英語", "🔤", "#ab47bc");</script>
+<script src="questions/eigo/e1_tango.js"></script>
+<script src="questions/eigo/e2_bunpou.js"></script>
+<script src="questions/eigo/e3_gimonshi.js"></script>
+<script src="questions/eigo/e4_kaiwa.js"></script>
+<!-- 理科 -->
+<script>KS.begin("rika", "理科", "🔬", "#66bb6a");</script>
+<script src="questions/rika/r1_ikimono.js"></script>
+<script src="questions/rika/r2_busshitsu.js"></script>
+<script src="questions/rika/r3_energy.js"></script>
+<script src="questions/rika/r4_chikyu.js"></script>
+<!-- 社会 -->
+<script>KS.begin("shakai", "社会", "🗾", "#ffca28");</script>
+<script src="questions/shakai/k1_nihon_chiri.js"></script>
+<script src="questions/shakai/k2_rekishi.js"></script>
+<script src="questions/shakai/k3_koumin.js"></script>
+<script src="questions/shakai/k4_sekai.js"></script>
+<!-- ========== カードの受け皿（カードファイルより先に読み込む） ========== -->
+<script>
+window.KC = {
+  list: [],
+  errors: [],
+  tiers: ["N", "R", "K", "M", "MLB", "SR"],
+  /* defaults: { t:レアリティ, p:ポジション } / items: カードの配列 */
+  add: function (defaults, items) {
+    var src = (document.currentScript && document.currentScript.src || "").split("/").pop();
+    (items || []).forEach(function (item, i) {
+      var c = Object.assign({}, defaults, item);
+      var msg = !c.n ? "名前(n)がありません"
+        : KC.tiers.indexOf(c.t) < 0 ? "レアリティ(t)は " + KC.tiers.join("/") + " のどれかにしてください"
+        : !c.p ? "ポジション(p)がありません"
+        : !c.d ? "説明(d)がありません"
+        : KC.list.some(function (x) { return x.n === c.n; }) ? "「" + c.n + "」が2回登録されています"
+        : [c.atk, c.def].some(function (v) { return v !== undefined && !(v >= 1 && v <= 99 && v % 1 === 0); }) ? "攻撃(atk)・守り(def)は 1〜99 の整数にしてください" : "";
+      if (msg) { KC.errors.push(src + " の " + (i + 1) + "枚目：" + msg); console.warn("[国語スタジアム] " + src + " #" + (i + 1) + " " + msg, item); }
+      else KC.list.push(c);
+    });
+  }
+};
+</script>
+<!-- ========== カードファイルの読み込み ========== -->
+<script src="cards/cards.js?v=2"></script>
+
+<!-- ========== ゲーム本体（演出→ガチャ→本体の順に読み込む） ========== -->
+<script src="js/fx.js?v=8"></script>
+<script src="js/gacha.js?v=2"></script>
+<script src="js/game.js?v=9"></script>
+</body>
+</html>
