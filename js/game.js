@@ -45,7 +45,7 @@ function tone(f,d,type,v,slide){try{ac=ac||new (window.AudioContext||window.webk
 const SE={ok(){tone(880,.12,"square",.08);setTimeout(()=>tone(1320,.18,"square",.08),110);},ng(){tone(220,.3,"sawtooth",.08,110);},hit(){tone(1800,.08,"square",.2);tone(900,.25,"triangle",.2,400);},miss(){tone(300,.25,"sine",.12,120);},cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,"square",.08),i*120));}};
 /* ========== ゲーム状態 ========== */
 const AB_TOTAL=9;
-const SET=5;          // 1打席あたりの問題数（ここを変えれば何問単位にもできる）
+const SET=4;          // 1打席あたりの問題数（ここを変えれば何問単位にもできる）
 /* 正解数（0〜SET）→ パワー段階（0〜3）。SET問中の正解の割合で決める */
 function powerLv(n){return Math.round(n/SET*3);}
 let G=null;

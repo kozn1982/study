@@ -13,11 +13,12 @@
 const KEY = "kokugoStadium_cards";
 /* レアリティ（w = 出る重み。合計100で％と同じ） */
 const TIERS = [
-  { id: "N",   name: "ノーマル",         w: 40,  cap: "white",   shout: "ノーマル" },
+  { id: "N",   name: "ノーマル",         w: 35,  cap: "white",   shout: "ノーマル" },
   { id: "R",   name: "レア",             w: 24,  cap: "blue",    shout: "レア！" },
   { id: "K",   name: "キラキラ",         w: 12,  cap: "gold",    shout: "キラキラ！！" },
   { id: "M",   name: "マスコット",       w: 8,   cap: "gold",    shout: "マスコット！！" },
   { id: "BAY", name: "ベイスターズ",     w: 8,   cap: "bay",     shout: "ベイスターズ！！" },
+  { id: "MANGA", name: "マンガ特別",     w: 5,   cap: "manga",   shout: "マンガ特別カード！！" },
   { id: "MLB", name: "メジャーリーガー", w: 5,   cap: "rainbow", shout: "メジャーリーガー！！！" },
   { id: "SR",  name: "激レア",           w: 2.5, cap: "rainbow", shout: "激レア！！！" },
   { id: "SEC", name: "シークレット",     w: 0.5, cap: "rainbow", shout: "シークレット！？" }
@@ -25,7 +26,7 @@ const TIERS = [
 const T = {}; TIERS.forEach((t, i) => { t.rank = i; T[t.id] = t; });
 const HIGH = { MLB: 1, SR: 1, SEC: 1 };
 const PITY = 10;                                  // 10回のうちに必ずメジャーリーガー以上
-const SHARD = { N: 1, R: 2, K: 3, M: 3, BAY: 4, MLB: 5, SR: 8, SEC: 10 };  // ダブりで「かけら」、10こでチケット1枚
+const SHARD = { N: 1, R: 2, K: 3, M: 3, BAY: 4, MANGA: 5, MLB: 5, SR: 8, SEC: 10 };  // ダブりで「かけら」、10こでチケット1枚
 
 let C = null;                                     // game.js からもらう道具（app, tone, title, play, name）
 let D = { tickets: 0, owned: {}, pulls: 0, pity: 0, shards: 0, fresh: [], welcome: false };
@@ -43,7 +44,7 @@ const sleep = (ms, fn) => FX.after(ms, fn);
 
 /* ---------- カードのポイント（攻撃・守り・合計・ランク） ---------- */
 /* cards.js に atk / def が書いてなければ、レアリティとポジションから自動で決める（毎回同じ値になる） */
-const BASE = { N: 108, R: 130, K: 150, M: 145, BAY: 150, MLB: 170, SR: 182, SEC: 198 };
+const BASE = { N: 108, R: 130, K: 150, M: 145, BAY: 150, MANGA: 165, MLB: 170, SR: 182, SEC: 198 };
 const RANKS = [{ id: "S", min: 180 }, { id: "A", min: 160 }, { id: "B", min: 140 }, { id: "C", min: 120 }, { id: "D", min: 0 }];
 function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) % 9973; return h; }
 function withStats(c) {
@@ -100,13 +101,13 @@ function draw() {
 }
 
 /* ---------- カードの絵（外部画像なし・SVG。実在の人の顔は描かない） ---------- */
-const UNI = { N: ["#607d8b", "#37474f"], R: ["#1e88e5", "#0d47a1"], K: ["#e53935", "#8e0000"], BAY: ["#f5f9ff", "#0055a5"],
+const UNI = { N: ["#607d8b", "#37474f"], R: ["#1e88e5", "#0d47a1"], K: ["#e53935", "#8e0000"], BAY: ["#f5f9ff", "#0055a5"], MANGA: ["#fafafa", "#212121"],
   MLB: ["#283593", "#c62828"], SR: ["#212121", "#ffb300"], SEC: ["#7b1fa2", "#ffd54f"] };
 function art(c) {
   if (c.t === "M") return `<svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="46" r="36" fill="rgba(255,255,255,.6)"/>
     <text x="50" y="63" text-anchor="middle" font-size="46">${esc(c.a || "⚾")}</text></svg>`;
   const [u, d] = UNI[c.t] || UNI.N, skin = "#ffccbc";
-  const p = c.p || "", pose = /投手/.test(p) && !/打者/.test(p) ? "P" : /捕手/.test(p) ? "C" : "B";
+  const p = c.p || "", pose = /監督|コーチ|マネージャー/.test(p) ? "D" : /投手/.test(p) && !/打者/.test(p) ? "P" : /捕手/.test(p) ? "C" : "B";
   const chest = c.t === "BAY" ? `<path d="M39 44 h22" stroke="#0055a5" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="9" font-weight="bold" fill="#0055a5">☆</text>`
     : c.t === "MLB" ? `<text x="50" y="54" text-anchor="middle" font-size="11" fill="#fff">★</text>`
     : c.t === "SR" ? `<text x="50" y="54" text-anchor="middle" font-size="9" font-weight="bold" fill="${d}">L</text>` : "";
@@ -119,6 +120,12 @@ function art(c) {
     <rect x="39" y="36" width="22" height="27" rx="7" fill="${u}"/>${chest}
     <path d="M42 42 L30 50" stroke="${u}" stroke-width="6" stroke-linecap="round"/><circle cx="28" cy="51" r="5" fill="#6d4c41"/>
     <path d="M58 41 L70 22" stroke="${u}" stroke-width="6" stroke-linecap="round"/><circle cx="71" cy="18" r="3.6" fill="#fff" stroke="#c62828" stroke-width=".8"/>
+    ${head(50, 26)}${crown}</svg>`;
+  if (pose === "D") return `<svg viewBox="0 0 100 90" aria-hidden="true">${ground}
+    <path d="M45 62 L43 84 M55 62 L57 84" stroke="#eceff1" stroke-width="7" stroke-linecap="round"/>
+    <rect x="38" y="36" width="24" height="28" rx="7" fill="${u}"/>${chest}
+    <path d="M40 46 L60 50 M60 46 L40 50" stroke="${d}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="40" cy="48" r="2.6" fill="${skin}"/><circle cx="60" cy="48" r="2.6" fill="${skin}"/>
     ${head(50, 26)}${crown}</svg>`;
   if (pose === "C") return `<svg viewBox="0 0 100 90" aria-hidden="true">${ground}
     <path d="M42 66 L32 74 L34 84 M58 66 L68 74 L66 84" stroke="#eceff1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -135,7 +142,7 @@ function art(c) {
 }
 function cardHTML(c, o) {
   o = o || {};
-  const t = T[c.t], holo = c.t === "K" || c.t === "BAY" || c.t === "MLB" || c.t === "SR" || c.t === "SEC";
+  const t = T[c.t], holo = c.t === "K" || c.t === "BAY" || c.t === "MANGA" || c.t === "MLB" || c.t === "SR" || c.t === "SEC";
   if (o.mini && o.unknown) return `<div class="kcard mini unknown t-${c.t}"><div class="kc-tier">${t.name}</div><div class="kc-q">？</div><div class="kc-name">No.${c.no}</div></div>`;
   return `<div class="kcard ${o.mini ? "mini" : "big"} t-${c.t}${holo ? " holo" : ""}">
     <div class="kc-top"><span class="kc-tier">${t.name}</span><span class="kc-no">No.${c.no}</span></div>
@@ -160,7 +167,7 @@ function snd(kind, tier) {
   else if (kind === "crack") tone(400, .5, "sawtooth", .05, 1400);
   else if (kind === "promo") [880, 1175, 1568].forEach((f, i) => sleep(i * 70, () => tone(f, .12, "square", .06)));
   else if (kind === "fan") {
-    const seq = { N: [523, 659], R: [523, 659, 784], K: [523, 659, 784, 1047], M: [659, 784, 988, 1319], BAY: [587, 740, 880, 1175, 1480] }[tier]
+    const seq = { N: [523, 659], R: [523, 659, 784], K: [523, 659, 784, 1047], M: [659, 784, 988, 1319], BAY: [587, 740, 880, 1175, 1480], MANGA: [784, 659, 784, 1047, 1319, 1568] }[tier]
       || [523, 659, 784, 1047, 1319, 1568];
     seq.forEach((f, i) => setTimeout(() => tone(f, i === seq.length - 1 ? .45 : .14, "square", .07), i * 95));
   }
@@ -255,6 +262,7 @@ function open() {
 /* カプセルの色：結果より下の色で始まり、開けるときに「ランクアップ」することがある（下がることはない） */
 function capPlan(tier) {
   if (tier.cap === "rainbow") return Math.random() < .4 ? ["gold", "rainbow"] : ["rainbow"];
+  if (tier.cap === "manga") return Math.random() < .35 ? ["gold", "manga"] : ["manga"];
   if (tier.cap === "bay") return Math.random() < .3 ? ["blue", "bay"] : ["bay"];
   if (tier.cap === "gold") return Math.random() < .3 ? ["blue", "gold"] : ["gold"];
   return [tier.cap];
@@ -379,6 +387,7 @@ function celebrate(id) {
   const gs = $("gs"); if (!gs || id === "N") return;
   const r = gs.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .5;
   if (id === "R") { FX.burst({ x: cx, y: cy, n: 16, shape: "star", colors: ["#90caf9", "#fff", "#42a5f5"], speed: 4, gravity: .04, life: 700, size: 11 }); return; }
+  if (id === "MANGA") { FX.shake(gs, 4, 250); FX.burst({ x: cx, y: cy, n: 36, shape: "star", colors: ["#212121", "#ffeb3b", "#fff", "#ff1744"], speed: 6, gravity: .04, life: 900, size: 14 }); return; }
   if (id === "BAY") { FX.burst({ x: cx, y: cy, n: 34, shape: "star", colors: ["#0055a5", "#fff", "#4fc3f7", "#ffffff"], speed: 5.5, gravity: .04, life: 900, size: 13 }); return; }
   if (id === "K" || id === "M") { FX.burst({ x: cx, y: cy, n: 32, shape: "star", colors: ["#ffd54a", "#fff59d", "#fff", "#ffb300"], speed: 5.5, gravity: .04, life: 900, size: 13 }); return; }
   // メジャーリーガー／激レア／シークレット：花火＋紙吹雪＋ゆれ

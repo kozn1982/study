@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>国語スタジアム ⚾ KOKUGO STADIUM</title>
 <link rel="stylesheet" href="style.css?v=9">
-<link rel="stylesheet" href="gacha.css?v=3">
+<link rel="stylesheet" href="gacha.css?v=4">
 </head>
 <body>
 <div id="app"></div>
@@ -98,7 +98,7 @@ window.KS = {
 window.KC = {
   list: [],
   errors: [],
-  tiers: ["N", "R", "K", "M", "BAY", "MLB", "SR"],
+  tiers: ["N", "R", "K", "M", "BAY", "MANGA", "MLB", "SR", "SEC"],
   /* defaults: { t:レアリティ, p:ポジション } / items: カードの配列 */
   add: function (defaults, items) {
     var src = (document.currentScript && document.currentScript.src || "").split("/").pop();
@@ -117,11 +117,11 @@ window.KC = {
 };
 </script>
 <!-- ========== カードファイルの読み込み ========== -->
-<script src="cards/cards.js?v=3"></script>
+<script src="cards/cards.js?v=4"></script>
 
 <!-- ========== ゲーム本体（演出→ガチャ→本体の順に読み込む） ========== -->
 <script src="js/fx.js?v=8"></script>
-<script src="js/gacha.js?v=3"></script>
-<script src="js/game.js?v=10"></script>
+<script src="js/gacha.js?v=4"></script>
+<script src="js/game.js?v=11"></script>
 </body>
 </html>
