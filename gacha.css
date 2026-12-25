@@ -224,3 +224,13 @@ body.fx-off .g-flash,body.fx-off .g-beam{display:none}
 .chip.sm{min-height:30px;padding:2px 10px;font-size:12px}
 body.fx-off .kc-st .sb i{transition:none}
 @media (prefers-reduced-motion:reduce){body:not(.fx-on) .kc-st .sb i{transition:none}}
+
+/* ---------- ベイスターズ（青と白） ---------- */
+.t-BAY{--fr:#0055a5;--frg:linear-gradient(135deg,#0055a5,#ffffff,#4fc3f7,#ffffff,#0055a5);--bg:linear-gradient(#ffffff,#9ccaf5 70%,#4f95dc);--tc:#00285a}
+.t-BAY .kc-tier{background:#0055a5;color:#fff}
+.rv-BAY .rv-shout{color:#4fc3f7;-webkit-text-stroke:1.5px #00285a}
+.rv-BAY.anim .kback{box-shadow:0 0 22px #4fc3f7,0 0 8px #fff}
+.cap-bay{--c:repeating-linear-gradient(90deg,#0055a5 0 10px,#ffffff 10px 14px);box-shadow:0 0 20px #4fc3f7,0 6px 12px rgba(0,0,0,.5)}
+.beam-bay{--b:rgba(79,195,247,.9)}
+.fl-bay{background:linear-gradient(120deg,#e3f2fd,#4fc3f7,#ffffff)}
+.tixget.perfect{background:linear-gradient(#fff,#ffe0b2);border-color:#e040fb}

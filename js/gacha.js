@@ -1,6 +1,6 @@
 /* =========================================================
    国語スタジアム　ガチャ＆カード図鑑
-   ・試合に勝つとチケットがもらえる（勝利+1、新記録でさらに+1）
+   ・チケット：勝利+1／全問正解なら3枚／新記録でさらに+1／ボーナスステージ全問正解で+1
    ・カードは cards/cards.js（KC.add で登録）＋ シークレット（選手名のカード）
    ・カードには 攻撃(atk)・守り(def)・合計 のポイントと、合計で決まるランク（S〜D）がある
    ・集めたカードは localStorage「kokugoStadium_cards」に保存
@@ -13,10 +13,11 @@
 const KEY = "kokugoStadium_cards";
 /* レアリティ（w = 出る重み。合計100で％と同じ） */
 const TIERS = [
-  { id: "N",   name: "ノーマル",         w: 46,  cap: "white",   shout: "ノーマル" },
-  { id: "R",   name: "レア",             w: 26,  cap: "blue",    shout: "レア！" },
+  { id: "N",   name: "ノーマル",         w: 40,  cap: "white",   shout: "ノーマル" },
+  { id: "R",   name: "レア",             w: 24,  cap: "blue",    shout: "レア！" },
   { id: "K",   name: "キラキラ",         w: 12,  cap: "gold",    shout: "キラキラ！！" },
   { id: "M",   name: "マスコット",       w: 8,   cap: "gold",    shout: "マスコット！！" },
+  { id: "BAY", name: "ベイスターズ",     w: 8,   cap: "bay",     shout: "ベイスターズ！！" },
   { id: "MLB", name: "メジャーリーガー", w: 5,   cap: "rainbow", shout: "メジャーリーガー！！！" },
   { id: "SR",  name: "激レア",           w: 2.5, cap: "rainbow", shout: "激レア！！！" },
   { id: "SEC", name: "シークレット",     w: 0.5, cap: "rainbow", shout: "シークレット！？" }
@@ -24,7 +25,7 @@ const TIERS = [
 const T = {}; TIERS.forEach((t, i) => { t.rank = i; T[t.id] = t; });
 const HIGH = { MLB: 1, SR: 1, SEC: 1 };
 const PITY = 10;                                  // 10回のうちに必ずメジャーリーガー以上
-const SHARD = { N: 1, R: 2, K: 3, M: 3, MLB: 5, SR: 8, SEC: 10 };  // ダブりで「かけら」、10こでチケット1枚
+const SHARD = { N: 1, R: 2, K: 3, M: 3, BAY: 4, MLB: 5, SR: 8, SEC: 10 };  // ダブりで「かけら」、10こでチケット1枚
 
 let C = null;                                     // game.js からもらう道具（app, tone, title, play, name）
 let D = { tickets: 0, owned: {}, pulls: 0, pity: 0, shards: 0, fresh: [], welcome: false };
@@ -42,7 +43,7 @@ const sleep = (ms, fn) => FX.after(ms, fn);
 
 /* ---------- カードのポイント（攻撃・守り・合計・ランク） ---------- */
 /* cards.js に atk / def が書いてなければ、レアリティとポジションから自動で決める（毎回同じ値になる） */
-const BASE = { N: 108, R: 130, K: 150, M: 145, MLB: 170, SR: 182, SEC: 198 };
+const BASE = { N: 108, R: 130, K: 150, M: 145, BAY: 150, MLB: 170, SR: 182, SEC: 198 };
 const RANKS = [{ id: "S", min: 180 }, { id: "A", min: 160 }, { id: "B", min: 140 }, { id: "C", min: 120 }, { id: "D", min: 0 }];
 function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) % 9973; return h; }
 function withStats(c) {
@@ -99,14 +100,15 @@ function draw() {
 }
 
 /* ---------- カードの絵（外部画像なし・SVG。実在の人の顔は描かない） ---------- */
-const UNI = { N: ["#607d8b", "#37474f"], R: ["#1e88e5", "#0d47a1"], K: ["#e53935", "#8e0000"],
+const UNI = { N: ["#607d8b", "#37474f"], R: ["#1e88e5", "#0d47a1"], K: ["#e53935", "#8e0000"], BAY: ["#f5f9ff", "#0055a5"],
   MLB: ["#283593", "#c62828"], SR: ["#212121", "#ffb300"], SEC: ["#7b1fa2", "#ffd54f"] };
 function art(c) {
   if (c.t === "M") return `<svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="46" r="36" fill="rgba(255,255,255,.6)"/>
     <text x="50" y="63" text-anchor="middle" font-size="46">${esc(c.a || "⚾")}</text></svg>`;
   const [u, d] = UNI[c.t] || UNI.N, skin = "#ffccbc";
   const p = c.p || "", pose = /投手/.test(p) && !/打者/.test(p) ? "P" : /捕手/.test(p) ? "C" : "B";
-  const chest = c.t === "MLB" ? `<text x="50" y="54" text-anchor="middle" font-size="11" fill="#fff">★</text>`
+  const chest = c.t === "BAY" ? `<path d="M39 44 h22" stroke="#0055a5" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="9" font-weight="bold" fill="#0055a5">☆</text>`
+    : c.t === "MLB" ? `<text x="50" y="54" text-anchor="middle" font-size="11" fill="#fff">★</text>`
     : c.t === "SR" ? `<text x="50" y="54" text-anchor="middle" font-size="9" font-weight="bold" fill="${d}">L</text>` : "";
   const crown = c.t === "SEC" ? `<path d="M39 14 L42 5 L46 11 L48.5 2 L51 11 L55 5 L58 14 Z" fill="#ffd54f" stroke="#8d6e00" stroke-width=".8"/>` : "";
   const ground = `<ellipse cx="50" cy="85" rx="28" ry="4" fill="rgba(0,0,0,.22)"/>`;
@@ -133,7 +135,7 @@ function art(c) {
 }
 function cardHTML(c, o) {
   o = o || {};
-  const t = T[c.t], holo = c.t === "K" || c.t === "MLB" || c.t === "SR" || c.t === "SEC";
+  const t = T[c.t], holo = c.t === "K" || c.t === "BAY" || c.t === "MLB" || c.t === "SR" || c.t === "SEC";
   if (o.mini && o.unknown) return `<div class="kcard mini unknown t-${c.t}"><div class="kc-tier">${t.name}</div><div class="kc-q">？</div><div class="kc-name">No.${c.no}</div></div>`;
   return `<div class="kcard ${o.mini ? "mini" : "big"} t-${c.t}${holo ? " holo" : ""}">
     <div class="kc-top"><span class="kc-tier">${t.name}</span><span class="kc-no">No.${c.no}</span></div>
@@ -158,7 +160,7 @@ function snd(kind, tier) {
   else if (kind === "crack") tone(400, .5, "sawtooth", .05, 1400);
   else if (kind === "promo") [880, 1175, 1568].forEach((f, i) => sleep(i * 70, () => tone(f, .12, "square", .06)));
   else if (kind === "fan") {
-    const seq = { N: [523, 659], R: [523, 659, 784], K: [523, 659, 784, 1047], M: [659, 784, 988, 1319] }[tier]
+    const seq = { N: [523, 659], R: [523, 659, 784], K: [523, 659, 784, 1047], M: [659, 784, 988, 1319], BAY: [587, 740, 880, 1175, 1480] }[tier]
       || [523, 659, 784, 1047, 1319, 1568];
     seq.forEach((f, i) => setTimeout(() => tone(f, i === seq.length - 1 ? .45 : .14, "square", .07), i * 95));
   }
@@ -180,17 +182,27 @@ function bindMenu() {
   if (g) g.onclick = () => { C.tone(1, .01); open(); };
   if (b) b.onclick = book;
 }
-/* 試合が終わったときに1回だけ呼ぶ。もらえた枚数を返す */
-function earn(win, newRec) {
-  const n = win ? 1 + (newRec ? 1 : 0) : 0;
+/* 試合が終わったときに1回だけ呼ぶ。
+   全問正解＝3枚（勝ち負けに関係なく）／勝利＝1枚／どちらかのときに新記録ならさらに+1 */
+const PERFECT_TIX = 3;
+function earn(o) {
+  const parts = [];
+  if (o.perfect) parts.push(["💯 全問正解", PERFECT_TIX]);
+  else if (o.win) parts.push(["勝利", 1]);
+  if (parts.length && o.newRec) parts.push(["新記録ボーナス", 1]);
+  const n = parts.reduce((a, p) => a + p[1], 0);
   if (n) { D.tickets += n; store(); }
-  return n;
+  return { n, parts, perfect: !!o.perfect };
 }
-function resultHTML(n, newRec) {
-  let h = n ? `<div class="tixget">🎟 ガチャチケット <b>+${n}</b> GET！<small>勝利 +1${newRec ? "　新記録ボーナス +1" : ""}</small></div>`
-    : `<div class="tixhint">🏆 勝つと<b>ガチャチケット</b>がもらえるよ！</div>`;
-  if (D.tickets > 0) h += `<button type="button" class="btn go-bat gacha-btn" id="toGacha">🎰 ガチャを引く！<small class="sub">チケット${D.tickets}枚</small></button>`;
-  return h;
+/* ボーナスステージなどで追加でもらう */
+function give(n) { D.tickets += n; store(); return D.tickets; }
+function gachaBtnHTML() {
+  return D.tickets > 0 ? `<button type="button" class="btn go-bat gacha-btn" id="toGacha">🎰 ガチャを引く！<small class="sub">チケット${D.tickets}枚</small></button>` : "";
+}
+function resultHTML(r) {
+  const h = r.n ? `<div class="tixget${r.perfect ? " perfect" : ""}">🎟 ガチャチケット <b>+${r.n}</b> GET！<small>${r.parts.map(p => `${p[0]} +${p[1]}`).join("　")}</small></div>`
+    : `<div class="tixhint">🏆 勝つと<b>ガチャチケット</b>がもらえるよ！（全問正解なら3枚！）</div>`;
+  return h + gachaBtnHTML();
 }
 function bindResult() { const b = $("toGacha"); if (b) b.onclick = () => { C.tone(1, .01); open(); }; }
 
@@ -243,6 +255,7 @@ function open() {
 /* カプセルの色：結果より下の色で始まり、開けるときに「ランクアップ」することがある（下がることはない） */
 function capPlan(tier) {
   if (tier.cap === "rainbow") return Math.random() < .4 ? ["gold", "rainbow"] : ["rainbow"];
+  if (tier.cap === "bay") return Math.random() < .3 ? ["blue", "bay"] : ["bay"];
   if (tier.cap === "gold") return Math.random() < .3 ? ["blue", "gold"] : ["gold"];
   return [tier.cap];
 }
@@ -366,6 +379,7 @@ function celebrate(id) {
   const gs = $("gs"); if (!gs || id === "N") return;
   const r = gs.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .5;
   if (id === "R") { FX.burst({ x: cx, y: cy, n: 16, shape: "star", colors: ["#90caf9", "#fff", "#42a5f5"], speed: 4, gravity: .04, life: 700, size: 11 }); return; }
+  if (id === "BAY") { FX.burst({ x: cx, y: cy, n: 34, shape: "star", colors: ["#0055a5", "#fff", "#4fc3f7", "#ffffff"], speed: 5.5, gravity: .04, life: 900, size: 13 }); return; }
   if (id === "K" || id === "M") { FX.burst({ x: cx, y: cy, n: 32, shape: "star", colors: ["#ffd54a", "#fff59d", "#fff", "#ffb300"], speed: 5.5, gravity: .04, life: 900, size: 13 }); return; }
   // メジャーリーガー／激レア／シークレット：花火＋紙吹雪＋ゆれ
   FX.shake(gs, 6, 350);
@@ -458,7 +472,7 @@ function zoom(c) {
 
 window.GACHA = {
   init: ctx => { C = ctx; },
-  menuHTML, bindMenu, earn, resultHTML, bindResult, open, book,
+  menuHTML, bindMenu, earn, give, gachaBtnHTML, resultHTML, bindResult, open, book,
   data: () => D, allCards, rates, team: () => team(allCards())
 };
 })();

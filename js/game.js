@@ -12,7 +12,7 @@ const RAW=window.KQ.list;
 const KSL=(window.KS&&KS.list.length)?KS.list:[{id:"kokugo",name:"国語",icon:"📖",color:"#ff7043",from:0}];
 const SUBJ=KSL.map((k,i)=>Object.assign({},k,{qs:RAW.slice(k.from,i+1<KSL.length?KSL[i+1].from:RAW.length)})).filter(k=>k.qs.length);
 const SUBJ_OF=new Map();SUBJ.forEach(k=>k.qs.forEach(q=>SUBJ_OF.set(q,k)));
-if(SUBJ.length>1)SUBJ.push({id:"mix",name:SUBJ.length+"教科",chip:"ミックス",icon:"🌈",color:"#e040fb",qs:RAW});
+if(SUBJ.length>1)SUBJ.push({id:"mix",name:"ミックス",icon:"🌈",color:"#e040fb",qs:RAW});
 const SKEY="kokugoStadium_subj";          // 選んだ教科と、教科ごとの成績（kokugoStadium_v1 とは別）
 let subjSave={sel:"kokugo",rec:{}};
 try{Object.assign(subjSave,JSON.parse(localStorage.getItem(SKEY)||"{}"));}catch(e){}
@@ -45,13 +45,13 @@ function tone(f,d,type,v,slide){try{ac=ac||new (window.AudioContext||window.webk
 const SE={ok(){tone(880,.12,"square",.08);setTimeout(()=>tone(1320,.18,"square",.08),110);},ng(){tone(220,.3,"sawtooth",.08,110);},hit(){tone(1800,.08,"square",.2);tone(900,.25,"triangle",.2,400);},miss(){tone(300,.25,"sine",.12,120);},cheer(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,"square",.08),i*120));}};
 /* ========== ゲーム状態 ========== */
 const AB_TOTAL=9;
-const SET=3;          // 1打席あたりの問題数（ここを変えれば何問単位にもできる）
+const SET=5;          // 1打席あたりの問題数（ここを変えれば何問単位にもできる）
 /* 正解数（0〜SET）→ パワー段階（0〜3）。SET問中の正解の割合で決める */
 function powerLv(n){return Math.round(n/SET*3);}
 let G=null;
 const app=document.getElementById("app");
 function newGame(){
-  G={subj:subj(),deck:shuffle(pool().slice()),q:null,inSet:0,setRes:[],atBat:1,outs:0,inning:1,bases:[0,0,0],runs:0,rival:2+Math.floor(Math.random()*3),hits:0,hr:0,correct:0,answered:0,log:[],newInning:true};
+  G={subj:subj(),deck:shuffle(pool().slice()),q:null,inSet:0,setRes:[],atBat:1,outs:0,inning:1,bases:[0,0,0],runs:0,rival:2+Math.floor(Math.random()*3),miss:[],bonusUsed:false,hits:0,hr:0,correct:0,answered:0,log:[],newInning:true};
   nextQuestion();
 }
 function scoreboard(){
@@ -100,7 +100,9 @@ function title(){
   ・問題を<b>${SET}問</b>解くと<b>打席</b>に立てる<br>
   ・正解が多いほど<b>パワーアップ</b>！ ${SET}問全問正解ならホームランも出やすい<br>
   ・打席では、ボールがきたら<b>タイミングよくスイング</b>！（オレンジゾーンがジャストミート）<br>
-  ・全${AB_TOTAL}打席でライバル校の点数をこえたら勝利🏆</div>
+  ・全${AB_TOTAL}打席でライバル校の点数をこえたら勝利🏆<br>
+  🎟 <b>チケット</b>：勝利で1枚、<b>全問正解なら3枚</b>！ 最高得点を更新したら+1<br>
+  🌟 勝ったら<b>ボーナスステージ</b>：まちがえた問題に再チャレンジして全部正解で+1</div>
   <div class="stats"><div>試合数<b>${cu(save.games)}</b></div><div>勝利<b>${cu(save.wins)}</b></div><div>最高得点<b>${cu(save.best)}</b></div>
   <div>通算ヒット<b>${cu(save.hits)}</b></div><div>通算HR<b>${cu(save.hr)}</b></div><div>正答率<b>${cu(rate)}%</b></div></div>`;
   bindFxToggle();
@@ -160,7 +162,7 @@ function nextQuestion(){
   FX.clear();
   if(!G.deck.length)G.deck=shuffle(G.subj.qs.slice());
   const raw=G.deck.pop(),sj=SUBJ_OF.get(raw)||G.subj;
-  G.q=build(raw);
+  G.raw=raw;G.q=build(raw);
   const q=G.q;
   app.innerHTML=scoreboard()+powerBar()+`<div class="card"><span class="cat" style="--sc:${sj.color||"#1d3b6e"}"><span class="cat-s">${sj.icon||""} ${esc(sj.name)}</span>${q.c}</span><div class="prompt">${q.p}</div><div class="qtext">${q.h}</div>
   <div class="choices">${q.ch.map((c,i)=>`<button type="button" data-i="${i}" style="--d:${Math.min(i,4)*40+80}ms">${c}</button>`).join("")}</div>
@@ -175,6 +177,7 @@ function answer(i){
   G.answered++;save.answered++;if(ok){G.correct++;save.correct++;}store();
   const sr=rec(G.subj.id);sr.a++;if(ok)sr.c++;storeSubj();
   G.setRes.push(ok);G.inSet++;
+  if(!ok)G.miss.push(G.raw);            // ボーナスステージ用に、まちがえた問題をおぼえておく
   ok?SE.ok():SE.ng();
   const fb=document.getElementById("fb");
   fb.className="fb "+(ok?"ok":"ng");
@@ -499,24 +502,96 @@ function endGame(){
   save.games++;if(win)save.wins++;if(G.runs>save.best)save.best=G.runs;store();
   const sr=rec(G.subj.id);sr.g++;if(win)sr.w++;if(G.runs>sr.best)sr.best=G.runs;storeSubj();
   const rate=G.answered?Math.round(G.correct/G.answered*100):0;
-  const tix=GACHA.earn(win,newRec),gacha=GACHA.resultHTML(tix,newRec),hasG=/toGacha/.test(gacha);
+  const perfect=G.answered>0&&G.correct===G.answered;
+  const tix=GACHA.earn({win,newRec,perfect}),gacha=GACHA.resultHTML(tix),hasG=/toGacha/.test(gacha);
+  const canBonus=win&&G.miss.length>0&&!G.bonusUsed;
+  const bonusBtn=canBonus?`<button type="button" class="btn bonus-btn" id="toBonus">🌟 ボーナスステージ！<small class="sub">まちがえた${G.miss.length}問に再チャレンジ → 全部正解でチケット+1</small></button>`:"";
   app.innerHTML=scoreboard()+`<div class="card" style="text-align:center">
   <div class="result-big reveal" style="color:${win?"#e65100":draw?"#455a64":"#1565c0"}">${win?"🏆 勝利！":draw?"🤝 引き分け":"😢 惜敗…"}</div>
   <div class="final">${cu(G.runs)} － ${cu(G.rival)}</div>
+  ${perfect?`<div class="perfect-badge">💯 全問正解！ パーフェクトゲーム</div>`:""}
   ${newRec?`<div class="newrec">🎉 NEW RECORD！ 最高得点 ${prevBest} → ${G.runs}</div>`:""}
   <p style="margin:10px 0;line-height:1.8"><span class="res-subj" style="--sc:${G.subj.color}">${G.subj.icon} ${esc(G.subj.name)}</span><br>${win?`ナイスゲーム！${esc(G.subj.name)}の力でつかんだ勝利だ！`:draw?"あと1点！次は勝ち越そう！":`次は${SET}問全問正解でパワーMAXをねらおう！`}</p>
   <div class="stats" style="color:#222">${[["ヒット",cu(G.hits)],["ホームラン",cu(G.hr)],["正答率",cu(rate)+"%"]].map(a=>`<div style="background:#eef3fb;color:#456">${a[0]}<b style="color:#e65100">${a[1]}</b></div>`).join("")}</div>
   <div class="log" style="text-align:left;color:#333;background:#f3efe2;max-height:none">${G.log.join("<br>")}</div>
-  ${gacha}
-  <button class="btn${hasG?" blue":" go-bat"}" id="again">⚾ もう1試合！</button><button class="btn gray" id="top">タイトルへ</button></div>`;
+  ${gacha}${bonusBtn}
+  <button class="btn${hasG||canBonus?" blue":" go-bat"}" id="again">⚾ もう1試合！</button><button class="btn gray" id="top">タイトルへ</button></div>`;
   window.scrollTo(0,0);
   // 得点を数え上げ（0.9秒）→ 勝敗の文字 → 勝ったら紙吹雪
   countAll(900);
   FX.on()?FX.after(900,finale):finale();
   function finale(){
-    if(win){SE.cheer();FX.confetti(90);}
+    if(win||perfect){SE.cheer();FX.confetti(perfect?140:90);}
     else if(draw)tone(660,.2,"triangle",.07);
   }
+  document.getElementById("again").onclick=newGame;
+  document.getElementById("top").onclick=title;
+  if(canBonus)document.getElementById("toBonus").onclick=bonusStart;
+  GACHA.bindResult();
+}
+/* ========== ボーナスステージ（勝ったときだけ・1試合1回） ==========
+   まちがえた問題をもう一度。全部正解でチケット+1。1問でもまちがえたらチケットはなし（でも最後まで復習できる）
+   ※ ここでの答えは成績（kokugoStadium_v1）には数えない */
+function bonusStart(){
+  if(!G||G.bonusUsed||!G.miss.length)return;
+  G.bonusUsed=true;
+  G.bonus={list:shuffle(G.miss.slice()),i:0,res:[]};
+  tone(1,.01);
+  bonusQ();
+  telop("🌟 ボーナスステージ",`${G.bonus.list.length}問ぜんぶ正解でチケット+1！`,"gold");
+}
+function bonusBar(){
+  const B=G.bonus;
+  return `<div class="bonus-head"><span>🌟 ボーナスステージ</span><b>${Math.min(B.i+1,B.list.length)} / ${B.list.length}</b></div>
+  <div class="bonus-dots">${B.list.map((_,k)=>{const r=B.res[k];return `<i class="${r===true?"ok":r===false?"ng":k===B.i?"now":""}">${r===true?"⭕":r===false?"❌":""}</i>`;}).join("")}</div>
+  ${B.res.includes(false)?`<div class="bonus-note">チケットはざんねん…でも最後まで復習しよう！</div>`:""}`;
+}
+function bonusQ(){
+  FX.clear();
+  const B=G.bonus,raw=B.list[B.i],sj=SUBJ_OF.get(raw)||G.subj;
+  G.q=build(raw);const q=G.q;
+  app.innerHTML=bonusBar()+`<div class="card bonus"><span class="cat" style="--sc:${sj.color||"#1d3b6e"}"><span class="cat-s">${sj.icon||""} ${esc(sj.name)}</span>${q.c}</span><div class="prompt">${q.p}</div><div class="qtext">${q.h}</div>
+  <div class="choices">${q.ch.map((c,i)=>`<button type="button" data-i="${i}" style="--d:${Math.min(i,4)*40+80}ms">${c}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><div id="nx"></div><div class="flash" aria-hidden="true"></div></div>`;
+  app.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>bonusAnswer(+b.dataset.i));
+  window.scrollTo(0,0);
+}
+function bonusAnswer(i){
+  const B=G.bonus,q=G.q,ok=i===q.ans,btns=app.querySelectorAll(".choices button");
+  if(B.res.length>B.i)return;
+  btns.forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add("ok");else if(k===i)b.classList.add("ng");});
+  B.res.push(ok);
+  ok?SE.ok():SE.ng();
+  const fb=document.getElementById("fb");
+  fb.className="fb "+(ok?"ok":"ng");
+  fb.innerHTML=`<b>${ok?"⭕ 正解！ 今度はバッチリ！":"❌ おしい！ 正解は「"+q.ch[q.ans]+"」"}</b><br>💡 ${q.e}`;
+  if(ok){const b=btns[i];b.classList.add("pop");const r=b.getBoundingClientRect();
+    FX.burst({x:r.left+r.width/2,y:r.top+r.height/2,n:18,shape:"star",colors:["#ffb300","#ffd54a","#ff9800","#fff176"],speed:3.4,gravity:.04,life:650,size:12});}
+  else app.querySelector(".card").classList.add("shake","miss");
+  // 上の進みぐあいだけ書きかえる
+  const head=app.querySelectorAll(".bonus-head,.bonus-dots,.bonus-note");head.forEach((e,k)=>k?e.remove():e.outerHTML=bonusBar());
+  const last=B.i>=B.list.length-1,nx=document.getElementById("nx");
+  nx.innerHTML=`<button class="btn ${last?"go-bat":"blue"}" id="n">${last?"🏁 結果を見る":"次の問題へ ▶"}</button>`;
+  document.getElementById("n").onclick=()=>{if(last)bonusEnd();else{B.i++;bonusQ();}};
+  const toBtn=()=>{const nb=document.getElementById("n");if(nb&&nb.getBoundingClientRect().bottom>window.innerHeight)nb.scrollIntoView({block:"nearest",behavior:FX.on()?"smooth":"auto"});};
+  FX.on()?FX.after(ok?450:400,toBtn):toBtn();
+}
+function bonusEnd(){
+  FX.clear();
+  const B=G.bonus,n=B.res.filter(x=>x).length,clear=n===B.list.length;
+  const tickets=clear?GACHA.give(1):0;
+  app.innerHTML=`<div class="card bonus" style="text-align:center">
+  <div class="bonus-title">🌟 ボーナスステージ 結果</div>
+  <div class="result-big reveal" style="color:${clear?"#e65100":"#1565c0"}">${clear?"🎉 全問クリア！":"おしい！"}</div>
+  <div class="final">${cu(n)} / ${B.list.length}</div>
+  ${clear?`<div class="tixget bonus-get">🎟 ガチャチケット <b>+1</b> GET！<small>ボーナスステージ全問正解（いま${tickets}枚）</small></div>`
+    :`<p style="margin:10px 0;line-height:1.8">まちがえた問題は、次の試合でリベンジしよう！<br>（全部正解するとチケット+1）</p>`}
+  ${GACHA.gachaBtnHTML()}
+  <button class="btn ${/toGacha/.test(GACHA.gachaBtnHTML())?"blue":"go-bat"}" id="again">⚾ もう1試合！</button><button class="btn gray" id="top">タイトルへ</button></div>`;
+  window.scrollTo(0,0);
+  countAll(600);
+  const fin=()=>{if(clear){SE.cheer();FX.confetti(90);const t=app.querySelector(".bonus-get");if(t&&FX.on())t.classList.add("pop");}else tone(440,.25,"triangle",.07,330);};
+  FX.on()?FX.after(600,fin):fin();
   document.getElementById("again").onclick=newGame;
   document.getElementById("top").onclick=title;
   GACHA.bindResult();

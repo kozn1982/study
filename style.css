@@ -194,3 +194,27 @@ body.fx-off *,body.fx-off *::before,body.fx-off *::after{animation-duration:.01m
 body.fx-off .title h1 .l1.swap,body.fx-off .sj.on .sj-i{animation:none}
 body.fx-off .sj{transition:none}
 @media (prefers-reduced-motion:reduce){body:not(.fx-on) .title h1 .l1.swap,body:not(.fx-on) .sj.on .sj-i{animation:none}body:not(.fx-on) .sj{transition:none}}
+
+/* ========== 教科ボタン：7つ（スマホはミックスを横いっぱいに） ========== */
+.sj.mix{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
+@media (min-width:480px){.subj{grid-template-columns:repeat(7,1fr)}.sj.mix{grid-column:auto;flex-direction:column;gap:1px;min-height:64px}.sj-n{font-size:14px}}
+/* ========== 全問正解・ボーナスステージ ========== */
+.perfect-badge{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:20px;background:linear-gradient(90deg,#ff5252,#ffb300,#66bb6a,#42a5f5,#ab47bc);color:#fff;font-weight:900;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.5);animation:logoIn .5s cubic-bezier(.2,1.6,.4,1) .95s backwards}
+.telop.gold{background:linear-gradient(90deg,rgba(255,160,0,0),rgba(255,160,0,.95) 14%,rgba(255,160,0,.95) 86%,rgba(255,160,0,0))}
+.bonus-btn{background:linear-gradient(#ffd54f,#ff8f00);color:#4a2500;box-shadow:0 4px 0 #b25d00;position:relative}
+.bonus-btn:active{box-shadow:0 1px 0 #b25d00}
+.bonus-btn small{display:block;font-size:12px;margin-top:3px}
+.bonus-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px #fff59d;opacity:0;pointer-events:none;animation:ring 1.3s ease-out .3s infinite}
+.bonus-head{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,#ff8f00,#ffca28);color:#3e2000;font-weight:900;font-size:17px;box-shadow:0 0 14px rgba(255,193,7,.55)}
+.bonus-head b{font-size:18px}
+.bonus-dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0 4px}
+.bonus-dots i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.bonus-dots i.now{border-color:#ffca28;box-shadow:0 0 8px #ffca28}
+.bonus-dots i.ok{background:rgba(102,187,106,.35);border-color:#66bb6a}
+.bonus-dots i.ng{background:rgba(239,83,80,.3);border-color:#ef5350}
+.bonus-note{text-align:center;font-size:12px;color:#ffcc80;margin-bottom:4px}
+.card.bonus{border:3px solid #ffca28;box-shadow:0 0 18px rgba(255,202,40,.45)}
+.bonus-title{display:inline-block;background:#ffca28;color:#3e2000;font-weight:900;border-radius:14px;padding:2px 12px;font-size:14px}
+.tixget.pop{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+body.fx-off .bonus-btn::after{display:none}
+@media (prefers-reduced-motion:reduce){body:not(.fx-on) .bonus-btn::after{display:none}}
